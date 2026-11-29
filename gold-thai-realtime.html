@@ -60,6 +60,9 @@ body.home .wrap>*:not(.brand):not(#asset):not(h1):not(.sub):not(#home):not(.err)
 .rc{border-top:1px solid var(--line);padding:10px 0}.rc summary{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:8px;align-items:center;cursor:pointer;list-style:none;min-height:44px}.rc summary::-webkit-details-marker{display:none}
 .rc summary:after{content:'▾';color:var(--mut)}.rc[open] summary:after{content:'▴'}.rc .rt1{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.rc .sub2{font-size:13px}
 .rch{width:100%;height:120px;display:block;margin:8px 0}.nx{margin-top:8px;padding:10px;border-radius:10px;background:light-dark(#fbf4e0,#241e0f);font-size:14px}
+#hText{white-space:normal}.ov{width:100%;border-collapse:collapse}.ov th{text-align:center;font-size:13px}.ov th:first-child{text-align:left}.ov td{text-align:center;padding:8px 0}.ov td:first-child{text-align:left;white-space:normal}
+.sy{font-weight:700;font-size:17px;letter-spacing:-2px}.lg{font-size:12px;margin:6px 0 0}.nts{display:grid;gap:6px;margin-top:12px;font-size:15px}
+.rts{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:15px;font-variant-numeric:tabular-nums}.rtc{white-space:nowrap}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
 .hc{cursor:pointer;display:flex;flex-direction:column;gap:6px}.hc:hover{border-color:var(--gold)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:12px;padding:3px 9px;border-radius:999px;color:#fff;white-space:nowrap}
@@ -345,6 +348,8 @@ function swingFrom(cs,now,tol){
   for(const p of pts){const g=cl[cl.length-1];if(g&&p-g.max<=tol){g.s+=p;g.n++;g.max=p}else cl.push({s:p,n:1,max:p})}
   const lv=cl.map(g=>g.s/g.n);return{sup:lv.filter(x=>x<now).sort((x,y)=>y-x)[0],res:lv.filter(x=>x>now).sort((x,y)=>x-y)[0]}}
 const LBL=[[4,'ขาขึ้นแข็งแรง','#15803d'],[2,'ขาขึ้น','#4d9e6b'],[-1,'ไซด์เวย์','#8a8f98'],[-3,'ขาลง','#d9735f'],[-99,'ขาลงแรง','#c0392b']];
+const SYM={'ขาขึ้นแข็งแรง':'▲▲','ขาขึ้น':'▲','ไซด์เวย์':'▬','ขาลง':'▼','ขาลงแรง':'▼▼'};
+const symH=x=>x?`<span class="sy" style="color:${x.col}" title="${x.label}">${SYM[x.label]}</span>`:'<span class="k">–</span>';
 function analyze(cs,a,sym,k=1,lvOv){
   if(!cs||cs.length<35)return null;
   const K=cs.map(x=>({...x,o:x.o*k,h:x.h*k,l:x.l*k,c:x.c*k})),c=K.map(x=>x.c),n=c.length,last=c[n-1],prev=c[n-2];
@@ -357,14 +362,14 @@ function analyze(cs,a,sym,k=1,lvOv){
   else sr=swingFrom(K.slice(-150),last,a==='fng'?3:last*(a==='fx'?0.006:0.012));
   const f=v=>fmtA(a,sym,v),pc=v=>(v>=last?'+':'')+(a==='fng'?fmt(v-last,0)+' จุด':((v-last)/last*100).toFixed(1)+'%');
   const ln=[];
-  ln.push(`แนวโน้ม: ${L[1]} (คะแนน ${sc>0?'+':''}${sc})`);
-  if(a==='fng')ln.push(`ค่าดัชนี ${fmt(last,0)} = ${fngTxt(last)}${last<25?' · ตลาดกลัวมาก ในอดีตมักเป็นช่วงที่ราคาคริปโตใกล้จุดต่ำ แต่ไม่เสมอไป':last>75?' · ตลาดโลภมาก ระวังความร้อนแรงเกินไป':''}`);
-  ln.push(`${a==='fng'?'ค่า':'ราคา'} ${f(last)} ${last>E?'อยู่เหนือ':'อยู่ต่ำกว่า'} EMA50 (${f(E)})${E2?` และ${last>E2?'อยู่เหนือ':'อยู่ต่ำกว่า'} EMA200 (${f(E2)})`:''} · EMA50 ${Eup?'ชี้ขึ้น':'ชี้ลง'}`);
-  if(Rv!=null)ln.push(`RSI ${Rv.toFixed(1)} → ${Rv>=70?'ซื้อมากเกินไป ระวังแรงขายทำกำไร':Rv<=30?'ขายมากเกินไป มีโอกาสเด้งกลับ':Rv>55?'โมเมนตัมค่อนข้างแข็ง':Rv<45?'โมเมนตัมค่อนข้างอ่อน':'อยู่โซนกลาง'}`);
-  if(M&&Mp)ln.push(`MACD ${M.m>M.s?'อยู่เหนือ':'อยู่ใต้'}เส้น Signal และ${M.m>0?'อยู่เหนือ':'อยู่ใต้'} 0 · Histogram ${M.h>Mp.h?'เพิ่มขึ้น (โมเมนตัมดีขึ้น)':'ลดลง (โมเมนตัมแย่ลง)'}`);
-  ln.push(D?`พบ ${D.type==='bull'?'Bullish':'Bearish'} divergence (${D.src.join('+')}) เมื่อ ${n-1-D.i} แท่งก่อน → ${D.type==='bull'?'แรงขายเริ่มอ่อน อาจกลับตัวขึ้น':'แรงซื้อเริ่มอ่อน อาจกลับตัวลง'}`:'ไม่พบ divergence ใน 12 แท่งล่าสุด');
-  if(sr.sup||sr.res)ln.push(`แนวรับใกล้สุด ${sr.sup?f(sr.sup)+' ('+pc(sr.sup)+')':'–'} · แนวต้านใกล้สุด ${sr.res?f(sr.res)+' ('+pc(sr.res)+')':'–'}`);
-  ln.push('สรุป: '+({'ขาขึ้นแข็งแรง':'ขาขึ้นชัดเจน ตัวชี้วัดส่วนใหญ่เป็นบวก'+(Rv>=70?' แต่ RSI สูงมาก ระวังการพักตัว':''),'ขาขึ้น':'เอียงไปทางขาขึ้น จับตาการผ่านแนวต้าน','ไซด์เวย์':'ยังไม่มีทิศทางชัด รอการเบรกแนวรับหรือแนวต้าน','ขาลง':'เอียงไปทางขาลง ระวังการหลุดแนวรับ','ขาลงแรง':'ขาลงชัดเจน รอสัญญาณกลับตัว เช่น Bullish divergence'+(Rv<=30?' (RSI ต่ำมาก อาจมีการเด้ง)':'')})[L[1]]);
+  ln.push(`${sc>=2?'📈':sc<=-2?'📉':'↔️'} แนวโน้ม: ${SYM[L[1]]} ${L[1]} (คะแนน ${sc>0?'+':''}${sc})`);
+  if(a==='fng')ln.push(`${last<25?'😱':last<45?'😟':last<=55?'😐':last<=75?'🙂':'🤑'} ค่าดัชนี ${fmt(last,0)} = ${fngTxt(last)}${last<25?' · ตลาดกลัวมาก ในอดีตมักเป็นช่วงที่ราคาคริปโตใกล้จุดต่ำ แต่ไม่เสมอไป':last>75?' · ตลาดโลภมาก ระวังความร้อนแรงเกินไป':''}`);
+  ln.push(`📏 ${a==='fng'?'ค่า':'ราคา'} ${f(last)} ${last>E?'อยู่เหนือ':'อยู่ต่ำกว่า'} EMA50 (${f(E)})${E2?` และ${last>E2?'อยู่เหนือ':'อยู่ต่ำกว่า'} EMA200 (${f(E2)})`:''} · EMA50 ${Eup?'ชี้ขึ้น':'ชี้ลง'}`);
+  if(Rv!=null)ln.push(`${Rv>=70?'🔥':Rv<=30?'🧊':'💪'} RSI ${Rv.toFixed(1)} → ${Rv>=70?'ซื้อมากเกินไป ระวังแรงขายทำกำไร':Rv<=30?'ขายมากเกินไป มีโอกาสเด้งกลับ':Rv>55?'โมเมนตัมค่อนข้างแข็ง':Rv<45?'โมเมนตัมค่อนข้างอ่อน':'อยู่โซนกลาง'}`);
+  if(M&&Mp)ln.push(`${M.m>M.s?'🟢':'🔴'} MACD ${M.m>M.s?'อยู่เหนือ':'อยู่ใต้'}เส้น Signal และ${M.m>0?'อยู่เหนือ':'อยู่ใต้'} 0 · Histogram ${M.h>Mp.h?'เพิ่มขึ้น (โมเมนตัมดีขึ้น)':'ลดลง (โมเมนตัมแย่ลง)'}`);
+  ln.push(D?`${D.type==='bull'?'🟢':'🔴'} พบ ${D.type==='bull'?'Bullish':'Bearish'} divergence (${D.src.join('+')}) เมื่อ ${n-1-D.i} แท่งก่อน → ${D.type==='bull'?'แรงขายเริ่มอ่อน อาจกลับตัวขึ้น':'แรงซื้อเริ่มอ่อน อาจกลับตัวลง'}`:'⚪ ไม่พบ divergence ใน 12 แท่งล่าสุด');
+  if(sr.sup||sr.res)ln.push(`🧱 แนวรับใกล้สุด ${sr.sup?f(sr.sup)+' ('+pc(sr.sup)+')':'–'} · แนวต้านใกล้สุด ${sr.res?f(sr.res)+' ('+pc(sr.res)+')':'–'}`);
+  ln.push('📝 สรุป: '+({'ขาขึ้นแข็งแรง':'ขาขึ้นชัดเจน ตัวชี้วัดส่วนใหญ่เป็นบวก'+(Rv>=70?' แต่ RSI สูงมาก ระวังการพักตัว':''),'ขาขึ้น':'เอียงไปทางขาขึ้น จับตาการผ่านแนวต้าน','ไซด์เวย์':'ยังไม่มีทิศทางชัด รอการเบรกแนวรับหรือแนวต้าน','ขาลง':'เอียงไปทางขาลง ระวังการหลุดแนวรับ','ขาลงแรง':'ขาลงชัดเจน รอสัญญาณกลับตัว เช่น Bullish divergence'+(Rv<=30?' (RSI ต่ำมาก อาจมีการเด้ง)':'')})[L[1]]);
   return{last,prev,sc,label:L[1],col:L[2],rsi:Rv,macd:M?{m:+M.m.toFixed(4),signal:+M.s.toFixed(4),hist:+M.h.toFixed(4)}:null,ema50:E,ema200:E2,div:D?{type:D.type,src:D.src,barsAgo:n-1-D.i}:null,sup:sr.sup,res:sr.res,lines:ln};
 }
 function renderAnalysis(){
@@ -499,14 +504,22 @@ function renderHome(){
   }
   $('hCards').innerHTML=cards.join('');
   const g=H.gold,dx=H.fxDXY,fg=H.fng,th=H.fxUSDTHB,notes=[];
+  const rows=HOME.map(h=>{const r=H[h.a+(h.s||'')];if(!r||r.nokey)return'';const d=r['1d'];
+    const rs=d&&d.rsi!=null?(d.rsi>=70?' 🔥':d.rsi<=30?' 🧊':''):'';
+    return `<tr><td>${h.n}${rs}</td><td>${symH(r['1d'])}</td><td>${symH(r['1w'])}</td><td>${symH(r['1M'])}</td></tr>`}).join('');
   if(g&&g['1w']&&dx&&dx['1w']){const gs=g['1w'].sc,ds=dx['1w'].sc;
-    if(ds<=-2&&gs>=2)notes.push('ดอลลาร์ (DXY) อ่อนค่าในกรอบสัปดาห์ ขณะที่ทองเป็นขาขึ้น ไปในทิศทางที่มักเห็นบ่อย คือดอลลาร์อ่อนหนุนราคาทอง');
-    else if(ds>=2&&gs>=2)notes.push('ทองยังเป็นขาขึ้นแม้ดอลลาร์แข็งค่า แสดงว่ามีแรงซื้อทองจากปัจจัยอื่นด้วย');
-    else if(ds>=2&&gs<=-2)notes.push('ดอลลาร์แข็งค่าและทองอ่อนตัว เป็นแรงกดดันต่อราคาทอง');}
-  if(fg&&fg['1d'])notes.push(`Fear & Greed (คริปโต) อยู่ที่ ${fmt(fg['1d'].last,0)} = ${fngTxt(fg['1d'].last)}`);
-  if(th&&th['1w'])notes.push(`เงินบาท: USD/THB กรอบสัปดาห์เป็น${th['1w'].label} (${th['1w'].sc>0?'บาทมีแนวโน้มอ่อนค่า':th['1w'].sc<0?'บาทมีแนวโน้มแข็งค่า':'ทรงตัว'})`);
-  notes.push('ดอกเบี้ยนโยบาย (ณ 29 พ.ย. 2026): '+RH.map(r=>r.n.split(' ')[0]+' '+r.h[r.h.length-1][1]+'% → รอบหน้า'+r.nx.e.replace(/^คาด/,' คาด')).join(' · '));
-  $('hText').textContent=(txt.length?txt.join('\n')+'\n\n':'')+notes.join('\n')+'\n\nแนวโน้มคิดจาก EMA50/EMA200, RSI, MACD และ divergence เป็นการวิเคราะห์ทางเทคนิคอัตโนมัติ ไม่ใช่คำแนะนำการลงทุน';
+    if(ds<=-2&&gs>=2)notes.push('💵▼ 🪙▲ ดอลลาร์อ่อน หนุนราคาทอง');
+    else if(ds>=2&&gs>=2)notes.push('💵▲ 🪙▲ ทองขึ้นได้แม้ดอลลาร์แข็ง = มีแรงซื้อทองจริง');
+    else if(ds>=2&&gs<=-2)notes.push('💵▲ 🪙▼ ดอลลาร์แข็ง กดดันราคาทอง');
+    else notes.push(`💵${ds>=2?'▲':ds<=-2?'▼':'▬'} 🪙${gs>=2?'▲':gs<=-2?'▼':'▬'} ดอลลาร์กับทองยังไม่ชี้ทางชัด`);}
+  if(fg&&fg['1d']){const v=fg['1d'].last;notes.push(`${v<25?'😱':v<45?'😟':v<=55?'😐':v<=75?'🙂':'🤑'} Fear & Greed คริปโต ${fmt(v,0)} = ${fngTxt(v)}`)}
+  if(th&&th['1w'])notes.push(`🇹🇭 เงินบาท ${th['1w'].sc>0?'▼ อ่อนค่า':th['1w'].sc<0?'▲ แข็งค่า':'▬ ทรงตัว'} (USD/THB รายสัปดาห์${th['1w'].label})`);
+  const rt=RH.map(r=>`<span class="rtc">${r.f} ${r.h[r.h.length-1][1]}% ${r.nx.dir>0?'<b class="up">→▲</b>':/50:50/.test(r.nx.e)?'<b>→⚖️</b>':'<b class="k">→■</b>'}</span>`).join('');
+  $('hText').innerHTML=`<table class="ov"><thead><tr><th></th><th>1D</th><th>1W</th><th>1M</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="k lg"><b style="color:#15803d">▲▲</b> ขาขึ้นแรง · <b style="color:#4d9e6b">▲</b> ขาขึ้น · <b style="color:#8a8f98">▬</b> ไซด์เวย์ · <b style="color:#d9735f">▼</b> ขาลง · <b style="color:#c0392b">▼▼</b> ขาลงแรง · 🔥 RSI สูง · 🧊 RSI ต่ำ</p>
+    <div class="nts">${notes.map(n=>`<div>${n}</div>`).join('')}</div>
+    <div class="mt"><b>🏦 ดอกเบี้ยนโยบาย → รอบหน้า</b><div class="rts">${rt}</div><p class="k lg">▲ คาดขึ้น · ■ คาดคง · ⚖️ ลุ้น 50:50 (ณ 29 พ.ย. 2026)</p></div>
+    <p class="k lg">คิดจาก EMA50/200, RSI, MACD และ divergence · วิเคราะห์อัตโนมัติ ไม่ใช่คำแนะนำการลงทุน</p>`;
 }
 $('hCards').addEventListener('click',e=>{const c=e.target.closest('[data-go]');if(!c)return;const id=c.dataset.go;if(id.startsWith('fx')){st.fxSym=id.slice(2)}switchAsset(id.startsWith('fx')?'fx':id)});
 $('aiHome').addEventListener('click',()=>askClaude(homePrompt(),$('aiHomeOut'),$('aiHome')));
