@@ -572,7 +572,18 @@ function draw(){
     ctx.globalAlpha=.8;ctx.beginPath();ctx.moveTo(Lp,y);ctx.lineTo(px1,y);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
     if(y-lastY>15){const th=isG()?toThb(l.p):null,tx=isG()?l.n+'  $'+fmt(l.p,small?0:1)+(th!=null?'  ฿'+fmt(th):''):l.n+'  '+fmtP(l.p),tw=ctx.measureText(tx).width;ctx.fillStyle=bg;ctx.globalAlpha=.85;ctx.fillRect(Lp+2,y-15,tw+6,14);ctx.globalAlpha=1;ctx.fillStyle=col[l.c];ctx.fillText(tx,Lp+5,y-2);lastY=y}
   }
-  const ly=Y(full[full.length-1].c);if(!isG()){ctx.fillStyle='#c9971c';ctx.font='600 12px "IBM Plex Sans Thai",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(fmtP(full[full.length-1].c),px1+6,ly)}ctx.strokeStyle='#c9971c';ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(Lp,ly);ctx.lineTo(W-Rp,ly);ctx.stroke();ctx.setLineDash([]);
+  const lastC=full[full.length-1],ly=Y(lastC.c);ctx.strokeStyle='#c9971c';ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(Lp,ly);ctx.lineTo(W-Rp,ly);ctx.stroke();ctx.setLineDash([]);
+  {// ป้ายราคาปัจจุบัน + เวลา
+    const now=new Date(),live=st.asset==='gold'||st.asset==='btc',hm=now.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+    const pTxt=isG()?(st.u==='usd'?'$'+fmt(lastC.c*r,1):'฿'+fmt(toThb(lastC.c*r))):fmtP(lastC.c);
+    const dTxt=live?'สด':(st.tf==='4h'?new Date(lastC.t).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'ปิด '+new Date(lastC.t).toLocaleDateString('th-TH',{day:'numeric',month:'short',timeZone:'UTC'}));
+    const lines=[[pTxt,'700 13px'],[dTxt,'500 11px'],['🕒 '+hm,'500 11px']];
+    let bw=0;lines.forEach(([t,f])=>{ctx.font=f+' "IBM Plex Sans Thai",sans-serif';bw=Math.max(bw,ctx.measureText(t).width)});
+    bw=Math.min(bw+12,W-Rp-px1-2);const bh=46,bx=W-Rp-bw,by=Math.min(Math.max(ly-bh/2,T),PB-bh);
+    ctx.fillStyle='#c9971c';ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,bw,bh,6):ctx.rect(bx,by,bw,bh);ctx.fill();
+    ctx.fillStyle='#1b1404';ctx.textAlign='left';ctx.textBaseline='top';
+    lines.forEach(([t,f],i)=>{ctx.font=f+' "IBM Plex Sans Thai",sans-serif';ctx.fillText(t,bx+6,by+3+i*14.5,bw-10)});
+  }
   $('dvH').textContent=isG()?'ราคา $ / ฿':st.asset==='fng'?'ค่าดัชนี':'ราคา';
   // ---- RSI / MACD panels ----
   const clF=full.map(c=>c.c),rsF=rsiCalc(clF),mdF=macdCalc(clF),rs=rsF.slice(s0,s1),md=mdF.slice(s0,s1),
