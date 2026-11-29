@@ -71,8 +71,8 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
 <body>
 <div class="wrap">
   <header class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#c9971c"/><polyline points="5,20 11,20 14,11 19,25 22,16 29,16" fill="none" stroke="#1b1404" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div><div class="bn">Market Pulse</div><div class="bs">ทอง · คริปโต · ค่าเงิน · ดอกเบี้ย — by พีรพล แสงสวัสดิ์</div></div></header>
-  <div class="tabs" id="asset" style="margin-bottom:12px"><button data-a="home">สรุป</button><button data-a="gold" class="on">ทองคำ</button><button data-a="btc">Bitcoin</button><button data-a="fng">Fear &amp; Greed</button><button data-a="fx">ดอกเบี้ย &amp; ค่าเงิน</button></div>
+    <div><div class="bn">Market Pulse</div><div class="bs">ทอง · หุ้น · คริปโต · ค่าเงิน — by พีรพล แสงสวัสดิ์</div></div></header>
+  <div class="tabs" id="asset" style="margin-bottom:12px"><button data-a="home">สรุป</button><button data-a="gold" class="on">ทองคำ</button><button data-a="ndx">Nasdaq</button><button data-a="btc">Bitcoin</button><button data-a="fng">Fear &amp; Greed</button><button data-a="fx">ดอกเบี้ย &amp; ค่าเงิน</button></div>
   <h1 id="ttl">ราคาทองคำไทย จากราคาทองโลก</h1>
   <p class="sub"><span class="dot" id="dot"></span><span id="status">กำลังเชื่อมต่อ…</span><span id="upd"></span></p>
   <section id="home">
@@ -210,6 +210,7 @@ const G_BAHT=15.244,G_ORN=15.16,G_OZ=31.1035,PUR=0.965,K=G_BAHT/G_OZ*PUR;
 const TF={'4h':{iv:'4h',n:1000,def:180,name:'แท่ง 4 ชั่วโมง'},'1d':{iv:'1d',n:1000,def:180,name:'แท่ง 1 วัน'},'3d':{iv:'3d',n:700,def:120,name:'แท่ง 3 วัน'},'1w':{iv:'1w',n:400,def:156,name:'แท่ง 1 สัปดาห์'},'1M':{iv:'1M',n:150,def:335,name:'แท่ง 1 เดือน'}};
 const st={spot:null,fx:null,fxAt:0,first:null,tf:'1d',u:'thb',kl:[],vp:null,timer:null,klAt:0,view:null,off:0,asset:'home',live:null,fxSym:'DXY'};
 const AS={home:{name:'สรุป',title:'สรุปภาพรวมตลาด',tfs:[]},gold:{name:'ทองคำ',title:'ราคาทองคำไทย จากราคาทองโลก',tfs:['4h','1d','3d','1w','1M']},
+  ndx:{name:'Nasdaq',title:'Nasdaq (Nasdaq-100)',tfs:['4h','1d','3d','1w','1M'],every:300e3},
   btc:{name:'Bitcoin',title:'Bitcoin (BTC/USDT)',tfs:['4h','1d','3d','1w','1M'],every:60e3},
   fx:{name:'ดอกเบี้ย & ค่าเงิน',title:'ดอกเบี้ยนโยบาย 5 มหาอำนาจ + ไทย และดัชนีค่าเงิน',tfs:['1d','3d','1w','1M'],every:3600e3},
   fng:{name:'Fear & Greed',title:'ดัชนีความกลัว–ความโลภ (Crypto Fear & Greed)',tfs:['1d','3d','1w','1M'],every:1800e3}};
@@ -223,7 +224,7 @@ const vr=()=>{const n=st.kl.length,v=Math.round(Math.min(Math.max(st.view||TF[st
 const keys=['prem','spread','labor','ornCut','iv','rnd'];
 try{const s=JSON.parse(localStorage.getItem('goldth2')||'{}');keys.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(s.tf)st.tf=s.tf;if(s.u)st.u=s.u;st.log=!!s.log;if(s.tdKey)$('tdKey').value=s.tdKey;if(s.tdSym)$('tdSym').value=s.tdSym;if(s.mvKey)$('mvKey').value=s.mvKey;if(s.fxSym)st.fxSym=s.fxSym;if(s.anKey)$('anKey').value=s.anKey;if(s.gmKey)$('gmKey').value=s.gmKey;if(s.gmModel)st.gmModel=s.gmModel;if(s.anModel)$('anModel').value=s.anModel}catch(e){}
 {const h=location.hash.slice(1);if(AS[h])st.asset=h}
-{const dk=x=>atob(x.split('').reverse().join('')).split('').reverse().join('');const D={gmKey:'=EUUuEkY4IlT2w0RS9UbE1kR08FONRnS4oUTxh2VqJXZto1cj1UME1URkxEZ0p0XIdUb5t2d'};for(const k in D)if(!$(k).value.trim())try{$(k).value=dk(D[k])}catch(e){}}
+{const dk=x=>atob(x.split('').reverse().join('')).split('').reverse().join('');const D={gmKey:'=EUUuEkY4IlT2w0RS9UbE1kR08FONRnS4oUTxh2VqJXZto1cj1UME1URkxEZ0p0XIdUb5t2d',mvKey:'=oUZ2QleuN3aKN1U1hzcZ50NvZXY5oVaUVTNihEVaZXd'};for(const k in D)if(!$(k).value.trim())try{$(k).value=dk(D[k])}catch(e){}}
 const save=()=>{try{const o={tf:st.tf,u:st.u,log:st.log,asset:st.asset,tdKey:$('tdKey').value.trim(),tdSym:$('tdSym').value.trim(),mvKey:$('mvKey').value.trim(),fxSym:st.fxSym,anKey:$('anKey').value.trim(),gmKey:$('gmKey').value.trim(),gmModel:st.gmModel,anModel:$('anModel').value};keys.forEach(k=>o[k]=$(k).value);localStorage.setItem('goldth2',JSON.stringify(o))}catch(e){}};
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
 const fmt=(n,d=0)=>n==null||!isFinite(n)?'–':n.toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -441,7 +442,7 @@ async function aiPage(){
 const RATES={'สหรัฐฯ Fed':'3.75–4.00%','ยูโรโซน ECB (deposit)':'2.50%','ญี่ปุ่น BoJ':'1.25%','อังกฤษ BoE':'4.00%','จีน LPR 1 ปี':'3.00%','ไทย กนง.':'1.00%','ข้อมูล ณ':'29 พ.ย. 2026'};
 
 /* ---------- Home ---------- */
-const HOME=[{a:'gold',n:'ทองคำ'},{a:'btc',n:'Bitcoin'},{a:'fng',n:'Fear & Greed'},{a:'fx',s:'DXY',n:'DXY ดัชนีดอลลาร์'},{a:'fx',s:'USDTHB',n:'USD/THB'}];
+const HOME=[{a:'gold',n:'ทองคำ'},{a:'ndx',n:'Nasdaq-100'},{a:'btc',n:'Bitcoin'},{a:'fng',n:'Fear & Greed'},{a:'fx',s:'DXY',n:'DXY ดัชนีดอลลาร์'},{a:'fx',s:'USDTHB',n:'USD/THB'}];
 async function loadHome(){
   st.home=st.home||{};const jobs=[];
   for(const h of HOME){const id=h.a+(h.s||'');
