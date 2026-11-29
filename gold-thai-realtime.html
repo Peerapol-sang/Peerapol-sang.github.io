@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1216">
-<title>Market Pulse by Peerapol</title>
+<title>Market Pulse by Peerapol.s</title>
 <meta name="apple-mobile-web-app-title" content="Market Pulse">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -74,7 +74,7 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
 <body>
 <div class="wrap">
   <header class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#c9971c"/><polyline points="5,20 11,20 14,11 19,25 22,16 29,16" fill="none" stroke="#1b1404" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div><div class="bn">Market Pulse</div><div class="bs">ทอง · หุ้น · คริปโต · ค่าเงิน — by พีรพล แสงสวัสดิ์</div></div></header>
+    <div><div class="bn">Market Pulse</div><div class="bs">ทอง · หุ้น · คริปโต · ค่าเงิน — by Peerapol.s</div></div></header>
   <div class="tabs" id="asset" style="margin-bottom:12px"><button data-a="home">สรุป</button><button data-a="gold" class="on">ทองคำ</button><button data-a="ndx">Nasdaq</button><button data-a="btc">Bitcoin</button><button data-a="fng">Fear &amp; Greed</button><button data-a="fx">ดอกเบี้ย &amp; ค่าเงิน</button></div>
   <h1 id="ttl">ราคาทองคำไทย จากราคาทองโลก</h1>
   <p class="sub"><span class="dot" id="dot"></span><span id="status">กำลังเชื่อมต่อ…</span><span id="upd"></span></p>
@@ -197,7 +197,7 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
   ราคาที่ได้เป็นราคาประมาณ ให้ยึดประกาศของสมาคมค้าทองคำ แนวรับแนวต้านเป็นเครื่องมือทางเทคนิค ไม่ใช่คำแนะนำการลงทุน</p>
   <p class="note x-only">แนวรับแนวต้านและสัญญาณเป็นเครื่องมือทางเทคนิค ไม่ใช่คำแนะนำการลงทุน</p>
   <p class="err" id="err"></p>
-  <p class="credit">Market Pulse · พัฒนาโดย พีรพล แสงสวัสดิ์ (Peerapol Sangsawat)</p>
+  <p class="credit">Market Pulse · by Peerapol.s</p>
 </div>
 <script>
 {
@@ -730,8 +730,8 @@ const up=e=>{ptr.delete(e.pointerId);g0=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 function applyAsset(){
   const A=AS[st.asset];document.body.classList.toggle('xa',!isG());document.body.classList.toggle('home',st.asset==='home');setOn($('asset'),'a',st.asset);
-  if(st.asset==='home'){$('ttl').textContent=A.title;document.title='Market Pulse by Peerapol';return}
-  $('ttl').textContent=A.title;document.title=A.name+' · Market Pulse by Peerapol';
+  if(st.asset==='home'){$('ttl').textContent=A.title;document.title='Market Pulse by Peerapol.s';return}
+  $('ttl').textContent=A.title;document.title=A.name+' · Market Pulse by Peerapol.s';
   $('chTitle').textContent=isG()?'กราฟแท่งเทียน + Volume Profile + RSI/MACD':(st.asset==='fng'?'กราฟดัชนี':'กราฟแท่งเทียน')+' + RSI/MACD';
   $('fxBox').style.display=st.asset==='fx'?'':'none';setOn($('fxSym'),'s',st.fxSym);
   $('oxName').textContent=st.asset==='fx'?FXN[st.fxSym]:st.asset==='fng'?'ค่าดัชนีล่าสุด (0 = กลัวสุด, 100 = โลภสุด)':st.asset==='btc'?'BTC/USDT':$('mvKey').value.trim()?'ดัชนี Nasdaq-100 (NDX)':'Nasdaq-100 ผ่าน '+($('tdSym').value.trim().toUpperCase()||'QQQ');
