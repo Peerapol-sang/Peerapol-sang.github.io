@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1216">
+<title>ราคาทองไทย Realtime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: แผงราคาหน้าร้านทอง + จอเทรด — ชัด ตรง ตัวเลขใหญ่
+   IDEA: ป้ายราคาทอง + Volume Profile แบบจอเทรด
+   PICTURE: กราฟราคา + ฮิสโตแกรมวอลุ่มด้านขวา + เส้นแนวรับ/ต้าน
+   COLOUR/TYPE: กระดาษอุ่น/กลางคืนน้ำเงินเข้ม + ทอง, IBM Plex Sans Thai
+   LAYOUT: ป้ายราคา → กราฟ VP → ตารางแนวรับต้าน → เครื่องคิดเลข → ตั้งค่า */
+:root{color-scheme:light dark;--bg:light-dark(#f7f5ef,#0f1216);--card:light-dark(#fff,#171b21);--ink:light-dark(#16181c,#eceae4);--mut:light-dark(#6b6f76,#9aa0a8);--line:light-dark(#e3dfd3,#2a2f37);--gold:#c9971c;--gold2:light-dark(#8a6508,#e7b93f);--up:#1a8f4e;--dn:#d0392b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:auto;padding:18px max(4vw,14px) 40px}
+h1{font-size:clamp(22px,4vw,32px);line-height:1.15;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mut);display:inline-block}
+.dot.live{background:var(--up);animation:p 1.6s infinite}@keyframes p{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.dot.live{animation:none}}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.k{font-size:13px;color:var(--mut)}
+.v{font-size:clamp(24px,5vw,36px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
+.v.g{color:var(--gold2)}
+.chg{font-size:14px;font-weight:600;white-space:nowrap}.up{color:var(--up)}.dn{color:var(--dn)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.mini .v{font-size:clamp(17px,3vw,22px)}
+.fig{position:relative;height:400px;margin-top:10px}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--gold);border-color:var(--gold);color:#1b1404;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h2{font-size:19px;margin:0}
+.mt{margin-top:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.inl{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px}
+.res{margin-top:12px;padding:12px;border-radius:10px;background:light-dark(#fbf4e0,#241e0f)}
+.res .v{font-size:clamp(22px,4vw,30px);color:var(--gold2)}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+.err{color:var(--dn);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:12px;color:var(--mut);font-weight:500;text-align:right;padding:4px 0}th:first-child{text-align:left}
+td{padding:7px 0;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td:first-child{text-align:left}
+.tag{display:inline-block;min-width:44px;padding:1px 8px;border-radius:6px;font-size:13px;font-weight:600;text-align:center;color:#fff}
+.tR{background:var(--dn)}.tS{background:var(--up)}.tP{background:var(--gold);color:#1b1404}.tN{background:#3b6fd1}
+tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
+@media(max-width:640px){.board,.grid2{grid-template-columns:minmax(0,1fr)}.mini{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fig{height:340px}table{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ราคาทองคำไทย จากราคาทองโลก</h1>
+  <p class="sub"><span class="dot" id="dot"></span><span id="status">กำลังเชื่อมต่อ…</span><span id="upd"></span></p>
+
+  <div class="board">
+    <div class="card">
+      <div class="k">ทองคำแท่ง 96.5% — ขายออก (ต่อบาท)</div>
+      <div class="row"><div class="v g" id="barSell">–</div><div class="chg" id="chgSell"></div></div>
+      <div class="k">รับซื้อ <b id="barBuy">–</b></div>
+    </div>
+    <div class="card">
+      <div class="k">ทองรูปพรรณ 96.5% — ขายออก (ต่อบาท)</div>
+      <div class="v" id="ornSell">–</div>
+      <div class="k">รับซื้อ <b id="ornBuy">–</b></div>
+    </div>
+  </div>
+  <div class="mini">
+    <div class="card"><div class="k">Gold Spot (USD/oz)</div><div class="v" id="spot">–</div><div class="chg" id="chgSpot"></div></div>
+    <div class="card"><div class="k">USD/THB</div><div class="v" id="fx">–</div></div>
+    <div class="card"><div class="k">ต้นทุนทฤษฎี (ยังไม่บวกพรีเมียม)</div><div class="v" id="raw">–</div></div>
+  </div>
+
+  <div class="card mt">
+    <div class="row">
+      <h2>กราฟ + Volume Profile</h2>
+      <div class="tabs" id="tf">
+        <button data-tf="1d" class="on">1 วัน</button><button data-tf="3d">3 วัน</button><button data-tf="1w">1 สัปดาห์</button>
+      </div>
+    </div>
+    <div class="row mt">
+      <div class="tabs" id="unitT"><button data-u="thb" class="on">฿/บาททองคำ</button><button data-u="usd">USD/oz</button></div>
+      <span class="k" id="vpInfo"></span>
+    </div>
+    <div class="fig"><canvas id="cv"></canvas></div><i id="cMut" style="color:var(--mut)"></i><i id="cLine" style="color:var(--line)"></i><i id="cBg" style="color:var(--card)"></i>
+    <p class="note"><span style="color:var(--dn)">━ แนวต้าน</span> · <span style="color:var(--up)">━ แนวรับ</span> · <span style="color:var(--gold2)">━ POC</span> (ราคาที่ซื้อขายหนาแน่นที่สุด) · แถบสีทอง = Value Area 70%</p>
+  </div>
+
+  <div class="card mt">
+    <h2>แนวรับ – แนวต้าน (<span id="tfName">1 วัน</span>)</h2>
+    <table class="mt"><thead><tr><th>ระดับ</th><th>Spot USD/oz</th><th>ทองแท่งขายออก ฿</th><th>ห่าง</th></tr></thead><tbody id="lv"></tbody></table>
+    <p class="note">หาจุดที่มีวอลุ่มหนาแน่น (HVN) ใน Volume Profile ถ้าอยู่เหนือราคาปัจจุบันนับเป็นแนวต้าน ถ้าอยู่ใต้ราคาปัจจุบันนับเป็นแนวรับ ส่วน VAH/VAL คือขอบบนและขอบล่างของ Value Area</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>คำนวณมูลค่าทอง</h2>
+      <label for="wt">น้ำหนัก</label>
+      <div class="inl"><input id="wt" type="number" inputmode="decimal" value="1" min="0" step="any">
+        <select id="unit"><option value="baht">บาท</option><option value="salung">สลึง</option><option value="gram">กรัม</option><option value="oz">ออนซ์</option></select></div>
+      <label for="kind">ประเภท</label>
+      <select id="kind">
+        <option value="barSell">ทองแท่ง — ซื้อจากร้าน</option>
+        <option value="barBuy">ทองแท่ง — ขายให้ร้าน</option>
+        <option value="ornSell">ทองรูปพรรณ — ซื้อจากร้าน (รวมกำเหน็จ)</option>
+        <option value="ornBuy">ทองรูปพรรณ — ขายให้ร้าน</option>
+      </select>
+      <div class="res"><div class="k">มูลค่าโดยประมาณ</div><div class="v" id="calcOut">–</div><div class="k" id="calcG"></div></div>
+    </div>
+    <div class="card">
+      <h2>ตั้งค่าสูตร</h2>
+      <div class="inl" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+        <div><label for="prem">พรีเมียมทองแท่ง (฿/บาท)</label><input id="prem" type="number" value="0" step="10"></div>
+        <div><label for="spread">ส่วนต่าง ซื้อ-ขาย (฿)</label><input id="spread" type="number" value="100" step="10"></div>
+        <div><label for="labor">ค่ากำเหน็จ (฿/บาท)</label><input id="labor" type="number" value="800" step="50"></div>
+        <div><label for="ornCut">หักรับซื้อรูปพรรณ (%)</label><input id="ornCut" type="number" value="2" step="0.5"></div>
+        <div><label for="fxMan">USD/THB เอง</label><input id="fxMan" type="number" step="0.01" placeholder="อัตโนมัติ"></div>
+        <div><label for="spotMan">Spot เอง</label><input id="spotMan" type="number" step="0.1" placeholder="อัตโนมัติ"></div>
+        <div><label for="iv">อัปเดตราคาทุก (วินาที)</label><select id="iv"><option>5</option><option selected>10</option><option>30</option><option>60</option></select></div>
+        <div><label for="rnd">ปัดราคา</label><select id="rnd"><option value="50" selected>ทีละ 50 ฿</option><option value="10">ทีละ 10 ฿</option><option value="1">ไม่ปัด</option></select></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">สูตร: ราคารับซื้อทองแท่งต่อบาท = Spot × USD/THB × 15.244 ÷ 31.1035 × 0.965 + พรีเมียม → บวกส่วนต่างเป็นราคาขายออก<br>
+  ข้อมูล: Spot จาก gold-api.com · ค่าเงินจาก open.er-api.com (อัปเดตวันละครั้ง) · แท่งเทียนและวอลุ่มจาก PAXG/USDT บน Binance (โทเคนที่ผูกกับทองคำจริง 1 ออนซ์) ปรับสเกลให้ตรงกับ Spot<br>
+  ราคาที่ได้เป็นราคาประมาณ ให้ยึดประกาศของสมาคมค้าทองคำ แนวรับแนวต้านเป็นเครื่องมือทางเทคนิค ไม่ใช่คำแนะนำการลงทุน</p>
+  <p class="err" id="err"></p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const G_BAHT=15.244,G_ORN=15.16,G_OZ=31.1035,PUR=0.965,K=G_BAHT/G_OZ*PUR;
+const TF={'1d':{iv:'5m',n:288,name:'1 วัน'},'3d':{iv:'15m',n:288,name:'3 วัน'},'1w':{iv:'30m',n:336,name:'1 สัปดาห์'}};
+const st={spot:null,fx:null,fxAt:0,first:null,tf:'1d',u:'thb',kl:[],vp:null,timer:null,klAt:0};
+const keys=['prem','spread','labor','ornCut','iv','rnd'];
+try{const s=JSON.parse(localStorage.getItem('goldth2')||'{}');keys.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(s.tf)st.tf=s.tf;if(s.u)st.u=s.u}catch(e){}
+const save=()=>{try{const o={tf:st.tf,u:st.u};keys.forEach(k=>o[k]=$(k).value);localStorage.setItem('goldth2',JSON.stringify(o))}catch(e){}};
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
+const fmt=(n,d=0)=>n==null||!isFinite(n)?'–':n.toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d});
+const R=n=>{const r=+$('rnd').value;return Math.round(n/r)*r};
+const curSpot=()=>num($('spotMan').value)??st.spot??(st.kl.length?st.kl[st.kl.length-1].c*ratio():null);
+const curFx=()=>num($('fxMan').value)??st.fx;
+const ratio=()=>{const p=st.kl.length?st.kl[st.kl.length-1].c:null;return st.spot&&p?st.spot/p:1};
+const toThb=usd=>{const fx=curFx();if(fx==null)return null;return R(usd*fx*K+(num($('prem').value)||0))+(num($('spread').value)||0)};
+
+function prices(){
+  const spot=curSpot(),fx=curFx();if(spot==null||fx==null)return null;
+  const raw=spot*fx*K,barBuy=R(raw+(num($('prem').value)||0)),barSell=barBuy+(num($('spread').value)||0);
+  return{spot,fx,raw,barBuy,barSell,ornBuy:R(barBuy*(1-(num($('ornCut').value)||0)/100)),ornSell:barSell+(num($('labor').value)||0)};
+}
+function chg(el,now,base,d){if(base==null){el.textContent='';return}const x=now-base;el.className='chg '+(x>=0?'up':'dn');el.textContent=(x>=0?'▲ +':'▼ ')+fmt(x,d)+' ('+(x>=0?'+':'')+(x/base*100).toFixed(2)+'%)'}
+function render(){
+  const p=prices();
+  if(p){
+    $('barSell').textContent=fmt(p.barSell)+' ฿';$('barBuy').textContent=fmt(p.barBuy)+' ฿';
+    $('ornSell').textContent=fmt(p.ornSell)+' ฿';$('ornBuy').textContent=fmt(p.ornBuy)+' ฿';
+    $('spot').textContent=fmt(p.spot,2);$('fx').textContent=fmt(p.fx,3);$('raw').textContent=fmt(p.raw)+' ฿';
+    const o=st.kl.length?st.kl[0].o*ratio():null;
+    chg($('chgSpot'),p.spot,o,2);chg($('chgSell'),p.barSell,o!=null?toThb(o):null,0);
+    calc(p);
+  }
+  table();draw();
+}
+function calc(p=prices()){
+  if(!p)return;
+  const w=num($('wt').value)||0,u=$('unit').value,k=$('kind').value,gpb=k.startsWith('orn')?G_ORN:G_BAHT;
+  const g={baht:w*gpb,salung:w*gpb/4,gram:w,oz:w*G_OZ}[u],b=g/gpb;
+  $('calcOut').textContent=fmt(b*p[k])+' ฿';
+  $('calcG').textContent='≈ '+fmt(g,3)+' กรัม = '+fmt(b,4)+' บาททองคำ × '+fmt(p[k])+' ฿';
+}
+
+/* ---------- Volume Profile ---------- */
+function buildVP(kl){
+  if(kl.length<10)return null;
+  const lo=Math.min(...kl.map(c=>c.l)),hi=Math.max(...kl.map(c=>c.h)),N=50,step=(hi-lo)/N||1;
+  const bins=new Array(N).fill(0);
+  for(const c of kl){
+    const a=Math.max(0,Math.floor((c.l-lo)/step)),b=Math.min(N-1,Math.floor((c.h-lo)/step));
+    const share=c.v/(b-a+1);for(let i=a;i<=b;i++)bins[i]+=share;
+  }
+  const tot=bins.reduce((s,x)=>s+x,0);let poc=bins.indexOf(Math.max(...bins));
+  let L=poc,H=poc,acc=bins[poc];
+  while(acc<tot*0.7&&(L>0||H<N-1)){const dn=L>0?bins[L-1]:-1,up=H<N-1?bins[H+1]:-1;if(up>=dn){H++;acc+=bins[H]}else{L--;acc+=bins[L]}}
+  const sm=bins.map((_,i)=>(bins[i-1]||0)*.25+bins[i]*.5+(bins[i+1]||0)*.25),mean=tot/N,peaks=[];
+  for(let i=1;i<N-1;i++)if(sm[i]>=sm[i-1]&&sm[i]>sm[i+1]&&sm[i]>mean*0.9&&i!==poc)peaks.push(i);
+  const mid=i=>lo+(i+.5)*step;
+  return{lo,hi,step,bins,max:Math.max(...bins),poc:mid(poc),vah:lo+(H+1)*step,val:lo+L*step,vaL:L,vaH:H,pocI:poc,hvn:peaks.map(i=>({p:mid(i),v:sm[i]}))};
+}
+function levels(){
+  const vp=st.vp;if(!vp)return[];
+  const r=ratio(),now=curSpot()??vp.poc*r,out=[];
+  const sorted=vp.hvn.map(h=>({p:h.p*r,v:h.v}));
+  const res=sorted.filter(h=>h.p>now).sort((a,b)=>a.p-b.p).slice(0,3),sup=sorted.filter(h=>h.p<now).sort((a,b)=>b.p-a.p).slice(0,3);
+  res.forEach((h,i)=>out.push({n:'R'+(i+1),c:'tR',p:h.p}));sup.forEach((h,i)=>out.push({n:'S'+(i+1),c:'tS',p:h.p}));
+  out.push({n:'POC',c:'tP',p:vp.poc*r},{n:'VAH',c:'tN',p:vp.vah*r},{n:'VAL',c:'tN',p:vp.val*r});
+  return out.sort((a,b)=>b.p-a.p);
+}
+function table(){
+  const now=curSpot(),lv=levels();$('tfName').textContent=TF[st.tf].name;
+  if(!lv.length){$('lv').innerHTML='<tr><td colspan="4" class="k">กำลังโหลดข้อมูลวอลุ่ม…</td></tr>';return}
+  const rows=[];let placed=false;
+  const nowRow=()=>`<tr class="now"><td>ราคาตอนนี้</td><td>${fmt(now,2)}</td><td>${fmt(toThb(now))}</td><td></td></tr>`;
+  for(const l of lv){
+    if(!placed&&now!=null&&l.p<now){rows.push(nowRow());placed=true}
+    const d=now?l.p-now:null;
+    rows.push(`<tr><td><span class="tag ${l.c}">${l.n}</span></td><td>${fmt(l.p,2)}</td><td>${fmt(toThb(l.p))}</td><td class="${d>=0?'up':'dn'}">${d==null?'':(d>=0?'+':'')+fmt(d,1)}</td></tr>`);
+  }
+  if(!placed&&now!=null)rows.push(nowRow());
+  $('lv').innerHTML=rows.join('');
+}
+
+/* ---------- Chart ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d');
+function draw(){
+  const W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const mut=getComputedStyle($('cMut')).color,line=getComputedStyle($('cLine')).color,bg=getComputedStyle($('cBg')).color;
+  ctx.font='12px "IBM Plex Sans Thai",sans-serif';
+  const kl=st.kl,vp=st.vp;
+  if(kl.length<2||!vp){ctx.fillStyle=mut;ctx.textAlign='center';if(st.klFail){ctx.fillText('ไม่มีอินเทอร์เน็ต — ถ้าเปิดในแอป Claude',W/2,H/2-10);ctx.fillText('ให้เปิดผ่าน Safari / Chrome แทน',W/2,H/2+10)}else ctx.fillText('กำลังโหลดกราฟ…',W/2,H/2);return}
+  const r=ratio(),conv=v=>st.u==='usd'?v*r:(toThb(v*r)??v*r);
+  const small=W<520,Lp=small?50:66,VPW=Math.round(W*(small?.26:.22)),Rp=8,T=10,B=24,px1=W-Rp-VPW-6;
+  const pts=kl.map(c=>({t:c.t,v:c.c}));const live=curSpot();if(live)pts.push({t:Date.now(),v:live/r});
+  let mn=vp.lo,mx=vp.hi;for(const p of pts){mn=Math.min(mn,p.v);mx=Math.max(mx,p.v)}
+  const pad=(mx-mn)*.04;mn-=pad;mx+=pad;
+  const Y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn)),t0=pts[0].t,t1=pts[pts.length-1].t,X=t=>Lp+(px1-Lp)*(t-t0)/((t1-t0)||1);
+  ctx.strokeStyle=line;ctx.fillStyle=mut;ctx.lineWidth=1;ctx.textAlign='right';ctx.textBaseline='middle';
+  const alt=v=>st.u==='usd'?toThb(v*r):v*r;
+  for(let i=0;i<=5;i++){const v=mn+(mx-mn)*i/5,y=Y(v);ctx.beginPath();ctx.moveTo(Lp,y);ctx.lineTo(W-Rp,y);ctx.stroke();ctx.fillStyle=mut;ctx.textAlign='right';ctx.fillText((st.u==='usd'?'$':'฿')+fmt(conv(v)),Lp-6,y);
+    if(i>0&&i<5){const a=alt(v);if(a!=null){ctx.textAlign='left';ctx.fillStyle=mut;ctx.fillText((st.u==='usd'?'฿':'$')+fmt(a),W-Rp-VPW+2,y-8)}}}
+  ctx.textAlign='center';ctx.textBaseline='top';const nT=small?2:4;
+  for(let i=0;i<=nT;i++){const t=t0+(t1-t0)*i/nT,d=new Date(t);const lab=st.tf==='1d'?d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+(st.tf==='3d'&&!small?' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'');ctx.fillText(lab,Math.min(Math.max(X(t),Lp+24),px1-24),H-B+6)}
+  // volume profile bars
+  const bh=(H-T-B)*vp.step/(mx-mn);
+  vp.bins.forEach((v,i)=>{const y=Y(vp.lo+(i+1)*vp.step),w=VPW*v/vp.max;
+    ctx.fillStyle=i===vp.pocI?'rgba(201,151,28,.95)':(i>=vp.vaL&&i<=vp.vaH?'rgba(201,151,28,.45)':'rgba(140,140,150,.3)');
+    ctx.fillRect(W-Rp-w,y,w,Math.max(1,bh-1))});
+  // price area + line
+  const gr=ctx.createLinearGradient(0,T,0,H-B);gr.addColorStop(0,'rgba(201,151,28,.28)');gr.addColorStop(1,'rgba(201,151,28,0)');
+  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p.t),Y(p.v)):ctx.moveTo(X(p.t),Y(p.v)));ctx.lineTo(X(t1),H-B);ctx.lineTo(X(t0),H-B);ctx.closePath();ctx.fillStyle=gr;ctx.fill();
+  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p.t),Y(p.v)):ctx.moveTo(X(p.t),Y(p.v)));ctx.strokeStyle='#c9971c';ctx.lineWidth=2;ctx.stroke();
+  // levels
+  ctx.textAlign='left';ctx.textBaseline='bottom';ctx.font='600 11px "IBM Plex Sans Thai",sans-serif';
+  const col={tR:'#d0392b',tS:'#1a8f4e',tP:'#c9971c',tN:'#3b6fd1'};let lastY=-99;
+  for(const l of levels().filter(l=>l.c!=='tN').sort((a,b)=>b.p-a.p)){
+    const y=Y(l.p/r);ctx.strokeStyle=col[l.c];ctx.lineWidth=1.2;ctx.setLineDash(l.c==='tP'?[]:[5,4]);
+    ctx.beginPath();ctx.moveTo(Lp,y);ctx.lineTo(px1,y);ctx.stroke();ctx.setLineDash([]);
+    if(y-lastY>15){const th=toThb(l.p),tx=l.n+'  $'+fmt(l.p,small?0:1)+(th!=null?'  ฿'+fmt(th):''),tw=ctx.measureText(tx).width;ctx.fillStyle=bg;ctx.globalAlpha=.85;ctx.fillRect(Lp+2,y-15,tw+6,14);ctx.globalAlpha=1;ctx.fillStyle=col[l.c];ctx.fillText(tx,Lp+5,y-2);lastY=y}
+  }
+  const lp=pts[pts.length-1];ctx.fillStyle='#c9971c';ctx.beginPath();ctx.arc(X(lp.t),Y(lp.v),4,0,7);ctx.fill();
+  $('vpInfo').textContent=TF[st.tf].name+' · แท่ง '+TF[st.tf].iv+' · '+kl.length+' แท่ง';
+}
+
+/* ---------- Data ---------- */
+async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+async function loadKlines(){
+  const t=TF[st.tf],q=`/api/v3/klines?symbol=PAXGUSDT&interval=${t.iv}&limit=${t.n}`;
+  let d=null;for(const h of['https://data-api.binance.vision','https://api.binance.com']){try{d=await getJSON(h+q);break}catch(e){}}
+  if(!d){st.klFail=true;$('err').textContent+=' โหลดข้อมูลวอลุ่มไม่ได้';return}st.klFail=false;
+  st.kl=d.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));st.vp=buildVP(st.kl);st.klAt=Date.now();
+}
+async function tick(){
+  let ok=true;$('err').textContent='';
+  try{const j=await getJSON('https://api.gold-api.com/price/XAU');const v=num(j.price);if(v)st.spot=v;else throw 0}catch(e){ok=false;$('err').textContent='ดึง Spot ไม่ได้ ใช้ราคา PAXG แทน หรือใส่ Spot เองในช่องตั้งค่า '}
+  if(!st.fx||Date.now()-st.fxAt>30*60e3){try{const j=await getJSON('https://open.er-api.com/v6/latest/USD');const v=num(j.rates&&j.rates.THB);if(v){st.fx=v;st.fxAt=Date.now()}}catch(e){ok=false;$('err').textContent+='ดึงค่าเงินไม่ได้ ใส่ USD/THB เองได้'}}
+  if(Date.now()-st.klAt>60e3)await loadKlines();
+  $('dot').className='dot'+(ok?' live':'');$('status').textContent=ok?'Live':'ออฟไลน์/บางส่วน';
+  $('upd').textContent='อัปเดต '+new Date().toLocaleTimeString('th-TH');
+  render();
+}
+function restart(){clearInterval(st.timer);st.timer=setInterval(tick,(+$('iv').value)*1000)}
+function setOn(box,attr,val){[...box.children].forEach(b=>b.classList.toggle('on',b.dataset[attr]===val))}
+
+const ro=new ResizeObserver(draw);ro.observe(cv);
+setOn($('tf'),'tf',st.tf);setOn($('unitT'),'u',st.u);
+$('tf').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;st.tf=b.dataset.tf;setOn($('tf'),'tf',st.tf);save();st.kl=[];st.vp=null;render();await loadKlines();render()});
+$('unitT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.u=b.dataset.u;setOn($('unitT'),'u',st.u);save();draw()});
+['prem','spread','labor','ornCut','fxMan','spotMan','rnd'].forEach(k=>$(k).addEventListener('input',()=>{save();render()}));
+['wt','unit','kind'].forEach(k=>$(k).addEventListener('input',()=>calc()));
+$('iv').addEventListener('change',()=>{save();restart()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+tick();restart();
+}
+</script>
+</body>
+</html>
