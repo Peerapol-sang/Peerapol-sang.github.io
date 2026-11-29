@@ -33,7 +33,7 @@ h1{font-size:clamp(22px,4vw,32px);line-height:1.15;margin:0 0 4px;text-wrap:bala
 .row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
 .mini .v{font-size:clamp(17px,3vw,22px)}
-.fig{position:relative;height:400px;margin-top:10px}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;height:640px;margin-top:10px}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 button{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.on{background:var(--gold);border-color:var(--gold);color:#1b1404;font-weight:600}
@@ -54,7 +54,7 @@ td{padding:7px 0;border-bottom:1px solid var(--line);text-align:right;font-varia
 .tag{display:inline-block;min-width:44px;padding:1px 8px;border-radius:6px;font-size:13px;font-weight:600;text-align:center;color:#fff}
 .tR{background:var(--dn)}.tS{background:var(--up)}.tP{background:var(--gold);color:#1b1404}.tN{background:#3b6fd1}
 tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
-@media(max-width:640px){.board,.grid2{grid-template-columns:minmax(0,1fr)}.mini{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fig{height:340px}table{font-size:14px}}
+@media(max-width:640px){.board,.grid2{grid-template-columns:minmax(0,1fr)}.mini{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fig{height:580px}table{font-size:14px}}
 </style>
 </head>
 <body>
@@ -82,9 +82,9 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
 
   <div class="card mt">
     <div class="row">
-      <h2>กราฟแท่งเทียน + Volume Profile</h2>
+      <h2>กราฟแท่งเทียน + Volume Profile + RSI/MACD</h2>
       <div class="tabs" id="tf">
-        <button data-tf="1d" class="on">1D</button><button data-tf="3d">3D</button><button data-tf="1w">1W</button>
+        <button data-tf="1d" class="on">1D</button><button data-tf="3d">3D</button><button data-tf="1w">1W</button><button data-tf="1M">1M</button>
       </div>
     </div>
     <div class="row mt">
@@ -92,7 +92,10 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
       <span class="k" id="vpInfo"></span>
     </div>
     <div class="fig"><canvas id="cv"></canvas></div><i id="cMut" style="color:var(--mut)"></i><i id="cLine" style="color:var(--line)"></i><i id="cBg" style="color:var(--card)"></i>
-    <p class="note"><span style="color:var(--dn)">━ แนวต้าน</span> · <span style="color:var(--up)">━ แนวรับ</span> · <span style="color:var(--gold2)">━ POC</span> (ราคาที่ซื้อขายหนาแน่นที่สุด) · แถบสีทอง = Value Area 70%</p>
+    <p class="note"><span style="color:var(--dn)">━ แนวต้าน</span> · <span style="color:var(--up)">━ แนวรับ</span> · <span style="color:var(--gold2)">━ POC</span> (ราคาที่ซื้อขายหนาแน่นที่สุด) · แถบสีทอง = Value Area 70% · <span style="color:var(--up)">● Bullish divergence</span> · <span style="color:var(--dn)">● Bearish divergence</span></p>
+    <h2 class="mt" style="font-size:16px">สัญญาณ Divergence ล่าสุด</h2>
+    <table class="mt"><thead><tr><th>วันที่แท่ง</th><th>ประเภท</th><th>จาก</th><th>ราคา $ / ฿</th></tr></thead><tbody id="divList"></tbody></table>
+    <p class="note">Bullish = ราคาทำ Low ต่ำลง แต่ RSI/MACD ทำ Low สูงขึ้น (แรงขายอ่อนลง) · Bearish = ราคาทำ High สูงขึ้น แต่ RSI/MACD ทำ High ต่ำลง · ใช้ RSI 14 และ MACD 12,26,9 · จุดล่าสุดยืนยันหลังจบไปแล้ว 2 แท่ง</p>
   </div>
 
   <div class="card mt">
@@ -139,7 +142,7 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
 {
 const $=id=>document.getElementById(id);
 const G_BAHT=15.244,G_ORN=15.16,G_OZ=31.1035,PUR=0.965,K=G_BAHT/G_OZ*PUR;
-const TF={'1d':{iv:'1d',n:180,name:'แท่ง 1 วัน'},'3d':{iv:'3d',n:120,name:'แท่ง 3 วัน'},'1w':{iv:'1w',n:156,name:'แท่ง 1 สัปดาห์'}};
+const TF={'1d':{iv:'1d',n:180,name:'แท่ง 1 วัน'},'3d':{iv:'3d',n:120,name:'แท่ง 3 วัน'},'1w':{iv:'1w',n:156,name:'แท่ง 1 สัปดาห์'},'1M':{iv:'1M',n:100,name:'แท่ง 1 เดือน'}};
 const st={spot:null,fx:null,fxAt:0,first:null,tf:'1d',u:'thb',kl:[],vp:null,timer:null,klAt:0};
 const keys=['prem','spread','labor','ornCut','iv','rnd'];
 try{const s=JSON.parse(localStorage.getItem('goldth2')||'{}');keys.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(s.tf)st.tf=s.tf;if(s.u)st.u=s.u}catch(e){}
@@ -218,6 +221,24 @@ function table(){
   $('lv').innerHTML=rows.join('');
 }
 
+/* ---------- Indicators ---------- */
+function ema(a,n){const k=2/(n+1);let e=null;return a.map(v=>(e=e==null?v:v*k+e*(1-k)))}
+function rsiCalc(c,n=14){const o=new Array(c.length).fill(null);let g=0,l=0;
+  for(let i=1;i<c.length;i++){const d=c[i]-c[i-1],up=Math.max(d,0),dn=Math.max(-d,0);
+    if(i<=n){g+=up;l+=dn;if(i===n){g/=n;l/=n}else continue}else{g=(g*(n-1)+up)/n;l=(l*(n-1)+dn)/n}
+    o[i]=l===0?100:100-100/(1+g/l)}return o}
+function macdCalc(c){const e26=ema(c,26),m=ema(c,12).map((v,i)=>v-e26[i]),sg=ema(m,9);return c.map((_,i)=>i<25?null:{m:m[i],s:sg[i],h:m[i]-sg[i]})}
+function pivots(v,isLow,kL=3,kR=2){const o=[];for(let i=kL;i<v.length-kR;i++){let ok=true;for(let j=i-kL;j<=i+kR&&ok;j++)if(j!==i&&(isLow?v[j]<=v[i]:v[j]>=v[i]))ok=false;if(ok)o.push(i)}return o}
+function divergences(cs,rs,md){
+  const out={},add=(i,a,type,src)=>{const k=type+i;(out[k]=out[k]||{i,a,type,src:[]}).src.push(src)};
+  const chk=(piv,isLow)=>{for(let x=1;x<piv.length;x++){const a=piv[x-1],b=piv[x];if(b-a<4||b-a>60)continue;
+    const pa=isLow?cs[a].l:cs[a].h,pb=isLow?cs[b].l:cs[b].h;
+    if(isLow?pb<pa:pb>pa){
+      if(rs[a]!=null&&rs[b]!=null&&(isLow?rs[b]>rs[a]:rs[b]<rs[a]))add(b,a,isLow?'bull':'bear','RSI');
+      if(md[a]&&md[b]&&(isLow?md[b].m>md[a].m:md[b].m<md[a].m))add(b,a,isLow?'bull':'bear','MACD');}}};
+  chk(pivots(cs.map(c=>c.l),true),true);chk(pivots(cs.map(c=>c.h),false),false);
+  return Object.values(out).sort((a,b)=>a.i-b.i)}
+
 /* ---------- Chart ---------- */
 const cv=$('cv'),ctx=cv.getContext('2d');
 function draw(){
@@ -229,19 +250,20 @@ function draw(){
   if(kl.length<2||!vp){ctx.fillStyle=mut;ctx.textAlign='center';if(st.klFail){ctx.fillText('ไม่มีอินเทอร์เน็ต — ถ้าเปิดในแอป Claude',W/2,H/2-10);ctx.fillText('ให้เปิดผ่าน Safari / Chrome แทน',W/2,H/2+10)}else ctx.fillText('กำลังโหลดกราฟ…',W/2,H/2);return}
   const r=ratio(),conv=v=>st.u==='usd'?v*r:(toThb(v*r)??v*r);
   const small=W<520,Lp=small?50:66,VPW=Math.round(W*(small?.26:.22)),Rp=8,T=10,B=24,px1=W-Rp-VPW-6;
+  const PB=Math.round(H*.56),gap=14,RH=Math.round((H-B-PB-2*gap)/2),R0=PB+gap,M0=R0+RH+gap;
   const cs2=kl.map(c=>({...c}));const live=curSpot();
   if(live){const lc=cs2[cs2.length-1],v=live/r;lc.c=v;lc.h=Math.max(lc.h,v);lc.l=Math.min(lc.l,v)}
   let mn=vp.lo,mx=vp.hi;for(const c of cs2){mn=Math.min(mn,c.l);mx=Math.max(mx,c.h)}
   const pad=(mx-mn)*.04;mn-=pad;mx+=pad;
-  const nC=cs2.length,cw=(px1-Lp)/nC,Y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn)),Xi=i=>Lp+cw*(i+.5);
+  const nC=cs2.length,cw=(px1-Lp)/nC,Y=v=>T+(PB-T)*(1-(v-mn)/(mx-mn)),Xi=i=>Lp+cw*(i+.5);
   ctx.strokeStyle=line;ctx.fillStyle=mut;ctx.lineWidth=1;ctx.textAlign='right';ctx.textBaseline='middle';
   const alt=v=>st.u==='usd'?toThb(v*r):v*r;
   for(let i=0;i<=5;i++){const v=mn+(mx-mn)*i/5,y=Y(v);ctx.beginPath();ctx.moveTo(Lp,y);ctx.lineTo(W-Rp,y);ctx.stroke();ctx.fillStyle=mut;ctx.textAlign='right';ctx.fillText((st.u==='usd'?'$':'฿')+fmt(conv(v)),Lp-6,y);
     if(i>0&&i<5){const a=alt(v);if(a!=null){ctx.textAlign='left';ctx.fillStyle=mut;ctx.fillText((st.u==='usd'?'฿':'$')+fmt(a),W-Rp-VPW+2,y-8)}}}
   ctx.textAlign='center';ctx.textBaseline='top';const nT=small?2:4;
-  for(let i=0;i<=nT;i++){const ci=Math.round((nC-1)*i/nT),d=new Date(cs2[ci].t);const lab=d.toLocaleDateString('th-TH',st.tf==='1d'?{day:'numeric',month:'short'}:{month:'short',year:'2-digit'});ctx.fillText(lab,Math.min(Math.max(Xi(ci),Lp+24),px1-24),H-B+6)}
+  for(let i=0;i<=nT;i++){const ci=Math.round((nC-1)*i/nT),d=new Date(cs2[ci].t);const lab=d.toLocaleDateString('th-TH',st.tf==='1d'?{day:'numeric',month:'short'}:st.tf==='1M'?{year:'numeric'}:{month:'short',year:'2-digit'});ctx.fillText(lab,Math.min(Math.max(Xi(ci),Lp+24),px1-24),H-B+6)}
   // volume profile bars
-  const bh=(H-T-B)*vp.step/(mx-mn);
+  const bh=(PB-T)*vp.step/(mx-mn);
   vp.bins.forEach((v,i)=>{const y=Y(vp.lo+(i+1)*vp.step),w=VPW*v/vp.max;
     ctx.fillStyle=i===vp.pocI?'rgba(201,151,28,.95)':(i>=vp.vaL&&i<=vp.vaH?'rgba(201,151,28,.45)':'rgba(140,140,150,.3)');
     ctx.fillRect(W-Rp-w,y,w,Math.max(1,bh-1))});
@@ -259,6 +281,39 @@ function draw(){
     if(y-lastY>15){const th=toThb(l.p),tx=l.n+'  $'+fmt(l.p,small?0:1)+(th!=null?'  ฿'+fmt(th):''),tw=ctx.measureText(tx).width;ctx.fillStyle=bg;ctx.globalAlpha=.85;ctx.fillRect(Lp+2,y-15,tw+6,14);ctx.globalAlpha=1;ctx.fillStyle=col[l.c];ctx.fillText(tx,Lp+5,y-2);lastY=y}
   }
   const lc=cs2[nC-1],ly=Y(lc.c);ctx.strokeStyle='#c9971c';ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(Lp,ly);ctx.lineTo(W-Rp,ly);ctx.stroke();ctx.setLineDash([]);
+  // ---- RSI / MACD panels ----
+  const cl=cs2.map(c=>c.c),rs=rsiCalc(cl),md=macdCalc(cl),dv=divergences(cs2,rs,md);
+  ctx.font='12px "IBM Plex Sans Thai",sans-serif';ctx.lineWidth=1;
+  const panel=(y0,h,title,val)=>{ctx.strokeStyle=line;ctx.strokeRect(Lp,y0,px1-Lp,h);ctx.fillStyle=mut;ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(title,px1+8,y0+2);ctx.font='600 13px "IBM Plex Sans Thai",sans-serif';ctx.fillStyle=getComputedStyle(document.body).color;ctx.fillText(val,px1+8,y0+20);ctx.font='12px "IBM Plex Sans Thai",sans-serif'};
+  const lineOf=(arr,Yf,color,w=1.5)=>{ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();let st0=false;arr.forEach((v,i)=>{if(v==null)return;st0?ctx.lineTo(Xi(i),Yf(v)):ctx.moveTo(Xi(i),Yf(v));st0=true});ctx.stroke()};
+  // RSI
+  const YR=v=>R0+RH*(1-v/100),lr=rs[nC-1];
+  ctx.fillStyle='rgba(201,151,28,.08)';ctx.fillRect(Lp,YR(70),px1-Lp,YR(30)-YR(70));
+  [30,50,70].forEach(v=>{ctx.strokeStyle=line;ctx.setLineDash(v===50?[]:[3,3]);ctx.beginPath();ctx.moveTo(Lp,YR(v));ctx.lineTo(px1,YR(v));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=mut;ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(v,Lp-6,YR(v))});
+  lineOf(rs,YR,'#8b5cf6');
+  panel(R0,RH,'RSI 14',lr!=null?lr.toFixed(1)+(lr>=70?' ซื้อมาก':lr<=30?' ขายมาก':''):'–');
+  // MACD
+  const mv=md.filter(Boolean),mAbs=Math.max(...mv.map(o=>Math.max(Math.abs(o.m),Math.abs(o.s),Math.abs(o.h))),1e-9)*1.1,YM=v=>M0+RH/2-(RH/2)*v/mAbs;
+  ctx.strokeStyle=line;ctx.beginPath();ctx.moveTo(Lp,YM(0));ctx.lineTo(px1,YM(0));ctx.stroke();ctx.fillStyle=mut;ctx.textAlign='right';ctx.fillText('0',Lp-6,YM(0));
+  const hw=Math.max(1,cw*.6);md.forEach((o,i)=>{if(!o)return;ctx.fillStyle=o.h>=0?'rgba(26,143,78,.55)':'rgba(208,57,43,.55)';const y=YM(o.h),y0=YM(0);ctx.fillRect(Xi(i)-hw/2,Math.min(y,y0),hw,Math.abs(y-y0)||1)});
+  lineOf(md.map(o=>o&&o.m),YM,'#3b6fd1');lineOf(md.map(o=>o&&o.s),YM,'#e08a1e');
+  const lm=md[nC-1];panel(M0,RH,'MACD 12,26,9',lm?(lm.h>=0?'▲ ':'▼ ')+fmt(lm.m,1):'–');
+  // divergence markers
+  for(const d of dv){const bull=d.type==='bull',colr=bull?'#16a34a':'#dc2626',c=cs2[d.i],a=cs2[d.a];
+    ctx.strokeStyle=colr;ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(Xi(d.a),Y(bull?a.l:a.h));ctx.lineTo(Xi(d.i),Y(bull?c.l:c.h));ctx.stroke();
+    if(d.src.includes('RSI')&&rs[d.a]!=null){ctx.beginPath();ctx.moveTo(Xi(d.a),YR(rs[d.a]));ctx.lineTo(Xi(d.i),YR(rs[d.i]));ctx.stroke()}
+    if(d.src.includes('MACD')&&md[d.a]){ctx.beginPath();ctx.moveTo(Xi(d.a),YM(md[d.a].m));ctx.lineTo(Xi(d.i),YM(md[d.i].m));ctx.stroke()}
+    ctx.setLineDash([]);
+    const dot=(x,y)=>{ctx.fillStyle=colr;ctx.beginPath();ctx.arc(x,y,small?4:5,0,7);ctx.fill();ctx.strokeStyle=bg;ctx.lineWidth=1.5;ctx.stroke()};
+    dot(Xi(d.i),bull?Y(c.l)+9:Y(c.h)-9);
+    if(d.src.includes('RSI'))dot(Xi(d.i),YR(rs[d.i]));
+    if(d.src.includes('MACD'))dot(Xi(d.i),YM(md[d.i].m));
+  }
+  // divergence table
+  const tf=st.tf,dl=dv.slice(-8).reverse();
+  $('divList').innerHTML=dl.length?dl.map(d=>{const c=cs2[d.i],p=(d.type==='bull'?c.l:c.h)*r,dt=new Date(c.t).toLocaleDateString('th-TH',tf==='1M'?{month:'short',year:'2-digit'}:{day:'numeric',month:'short',year:'2-digit'});
+    return `<tr><td>${dt}</td><td class="${d.type==='bull'?'up':'dn'}">● ${d.type==='bull'?'Bullish':'Bearish'}</td><td>${d.src.join('+')}</td><td>$${fmt(p,0)} / ฿${fmt(toThb(p))}</td></tr>`}).join(''):'<tr><td colspan="4" class="k">ยังไม่พบ divergence ในช่วงนี้</td></tr>';
   $('vpInfo').textContent=TF[st.tf].name+' · '+kl.length+' แท่งล่าสุด';
 }
 
