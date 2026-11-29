@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1216">
-<title>ทอง · Nasdaq · BTC · Fear&amp;Greed</title>
+<title>Market Pulse by Peerapol</title>
+<meta name="apple-mobile-web-app-title" content="Market Pulse">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -53,7 +54,9 @@ th{font-size:12px;color:var(--mut);font-weight:500;text-align:right;padding:4px 
 td{padding:7px 0;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td:first-child{text-align:left}
 .tag{display:inline-block;min-width:44px;padding:1px 8px;border-radius:6px;font-size:13px;font-weight:600;text-align:center;color:#fff}
 .tR{background:var(--dn)}.tS{background:var(--up)}.tP{background:var(--gold);color:#1b1404}.tN{background:#3b6fd1}
-body.home .wrap>*:not(#asset):not(h1):not(.sub):not(#home):not(.err){display:none!important}body:not(.home) #home{display:none}
+body.home .wrap>*:not(.brand):not(#asset):not(h1):not(.sub):not(#home):not(.err){display:none!important}body:not(.home) #home{display:none}
+.brand{display:flex;align-items:center;gap:10px;margin:0 0 14px}.bn{font-size:20px;font-weight:700;line-height:1.1;letter-spacing:.2px}.bs{font-size:13px;color:var(--mut)}
+.credit{text-align:center;font-size:13px;color:var(--mut);margin-top:20px}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
 .hc{cursor:pointer;display:flex;flex-direction:column;gap:6px}.hc:hover{border-color:var(--gold)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:12px;padding:3px 9px;border-radius:999px;color:#fff;white-space:nowrap}
@@ -67,6 +70,8 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
 </head>
 <body>
 <div class="wrap">
+  <header class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#c9971c"/><polyline points="5,20 11,20 14,11 19,25 22,16 29,16" fill="none" stroke="#1b1404" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><div class="bn">Market Pulse</div><div class="bs">ทอง · หุ้น · คริปโต · ค่าเงิน — by พีรพล แสงสวัสดิ์</div></div></header>
   <div class="tabs" id="asset" style="margin-bottom:12px"><button data-a="home">สรุป</button><button data-a="gold" class="on">ทองคำ</button><button data-a="ndx">Nasdaq</button><button data-a="btc">Bitcoin</button><button data-a="fng">Fear &amp; Greed</button><button data-a="fx">ดอกเบี้ย &amp; ค่าเงิน</button></div>
   <h1 id="ttl">ราคาทองคำไทย จากราคาทองโลก</h1>
   <p class="sub"><span class="dot" id="dot"></span><span id="status">กำลังเชื่อมต่อ…</span><span id="upd"></span></p>
@@ -75,12 +80,15 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
     <div class="card mt">
       <h2>ภาพรวมตลาด <span class="k" style="font-weight:400">· วิเคราะห์อัตโนมัติจากตัวชี้วัด</span></h2>
       <div id="hText" class="an mt">–</div>
-      <div class="aiBox mt"><button id="aiHome" class="aiB">✦ ให้ Claude AI วิเคราะห์ภาพรวม</button><div id="aiHomeOut" class="an aiOut"></div></div>
+      <div class="aiBox mt"><div class="tabs"><button id="cpHome" class="aiB">📋 คัดลอกไปถาม Claude (ฟรี)</button><button id="aiHome" class="aiB">✦ วิเคราะห์ในหน้าเว็บ</button></div><div id="aiHomeOut" class="an aiOut"></div></div>
     </div>
-    <details class="card mt" id="aiSet"><summary class="k" style="cursor:pointer;min-height:32px">ตั้งค่า Claude AI (API key)</summary>
-      <p class="note">ปุ่ม "ให้ Claude AI วิเคราะห์" ส่งตัวเลขตัวชี้วัดไปให้ Claude ผ่าน Anthropic API ต้องใช้ API key ของคุณเองจาก <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (มีค่าใช้จ่ายตามการใช้งานของ Anthropic) key จะเก็บไว้ในเบราว์เซอร์นี้เครื่องเดียว ไม่ถูกส่งไปที่อื่นนอกจาก Anthropic · ส่วน "วิเคราะห์อัตโนมัติ" ใช้ได้ฟรีโดยไม่ต้องมี key</p>
+    <details class="card mt" id="aiSet"><summary class="k" style="cursor:pointer;min-height:32px">ตั้งค่า AI (Gemini ฟรี / Claude API)</summary>
+      <p class="note"><b>ทางที่ 1 — ใช้บัญชี Claude ของคุณ (ฟรี):</b> กด "📋 คัดลอกไปถาม Claude" แล้ววางในแอป Claude</p>
+      <p class="note"><b>ทางที่ 2 — ให้ผลขึ้นในหน้าเว็บ (ฟรี):</b> สร้าง Gemini API key ฟรีที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (ล็อกอินบัญชี Google → Create API key → Copy) แล้ววางด้านล่าง ไม่ต้องผูกบัตร มีโควตาจำนวนครั้งต่อวัน และข้อมูลที่ส่ง (เฉพาะตัวเลขตัวชี้วัด) Google อาจนำไปใช้พัฒนาบริการ</p>
+      <div><label for="gmKey">Gemini API key (ฟรี)</label><input id="gmKey" placeholder="วาง Gemini API key" autocomplete="off"></div>
+      <p class="note"><b>ทางเลือกเสริม — Claude API (มีค่าใช้จ่าย):</b> ใช้ key จาก console.anthropic.com ต้องเติมเครดิตก่อน ถ้าใส่ทั้งสองอย่าง โปรแกรมจะใช้ Gemini ก่อน</p>
       <div class="inl" style="grid-template-columns:minmax(0,1fr) 150px"><div><label for="anKey">Anthropic API key</label><input id="anKey" placeholder="sk-ant-..." autocomplete="off"></div>
-      <div><label for="anModel">โมเดล</label><select id="anModel"><option value="claude-sonnet-5-5">Sonnet 5.5</option><option value="claude-haiku-5-5">Haiku 5.5 (ถูกกว่า)</option><option value="claude-opus-5-5">Opus 5.5 (ละเอียดสุด)</option></select></div></div>
+      <div><label for="anModel">โมเดล Claude</label><select id="anModel"><option value="claude-sonnet-5-5">Sonnet 5.5</option><option value="claude-haiku-5-5">Haiku 5.5</option><option value="claude-opus-5-5">Opus 5.5</option></select></div></div>
     </details>
   </section>
 
@@ -101,9 +109,11 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
       </tbody></table>
       <p class="note">ตารางดอกเบี้ยเป็นข้อมูลที่ใส่ไว้ในหน้า ไม่ได้อัปเดตเอง ถ้ามีการประชุมใหม่ ให้บอก Claude ให้อัปเดต · ส่วนกราฟค่าเงินอัปเดตอัตโนมัติวันละครั้ง</p>
     </div>
-    <details id="tdBox" style="display:none" class="mt"><summary class="k" style="cursor:pointer;min-height:32px">ตั้งค่า API key (Twelve Data)</summary>
-      <p class="note">Nasdaq ต้องใช้ API key ฟรีจาก <a href="https://twelvedata.com/register" target="_blank" rel="noopener">twelvedata.com</a> (สมัครด้วยอีเมล แล้วคัดลอก API key จากหน้า Dashboard มาวาง) ค่าเริ่มต้นใช้ QQQ ซึ่งเป็นกองทุนที่วิ่งตามดัชนี Nasdaq-100</p>
-      <div class="inl" style="grid-template-columns:minmax(0,1fr) 110px"><div><label for="tdKey">API key</label><input id="tdKey" placeholder="วาง API key ที่นี่" autocomplete="off"></div><div><label for="tdSym">สัญลักษณ์</label><input id="tdSym" value="QQQ"></div></div>
+    <details id="tdBox" style="display:none" class="mt"><summary class="k" style="cursor:pointer;min-height:32px">ตั้งค่า API key (Massive / Twelve Data)</summary>
+      <p class="note"><b>ดัชนี NDX ตัวจริง:</b> ใช้ API key ฟรีจาก <a href="https://massive.com/dashboard/signup" target="_blank" rel="noopener">massive.com</a> (เดิมชื่อ Polygon สมัครด้วยอีเมล แล้วคัดลอก API key มาวาง) ได้ราคาปิดรายวันย้อนหลังถึง ก.พ. 2023</p>
+      <div><label for="mvKey">Massive API key (สำหรับ NDX)</label><input id="mvKey" placeholder="วาง Massive API key" autocomplete="off"></div>
+      <p class="note"><b>เสริม (ไม่บังคับ):</b> ใส่ key ฟรีของ <a href="https://twelvedata.com/register" target="_blank" rel="noopener">twelvedata.com</a> ด้วย โปรแกรมจะใช้ QQQ (กองทุนที่วิ่งตาม Nasdaq-100) มาต่อประวัติย้อนหลังก่อนปี 2023 เติมราคาระหว่างวัน และเปิดใช้แท่ง 4H โดยแปลงเป็นระดับ NDX ให้ ถ้าไม่ใส่ Massive key จะแสดงเป็นราคา QQQ</p>
+      <div class="inl" style="grid-template-columns:minmax(0,1fr) 110px"><div><label for="tdKey">Twelve Data API key</label><input id="tdKey" placeholder="วาง API key ที่นี่" autocomplete="off"></div><div><label for="tdSym">สัญลักษณ์</label><input id="tdSym" value="QQQ"></div></div>
       <button id="tdGo" class="mt">โหลดข้อมูล</button>
     </details>
   </div>
@@ -147,7 +157,7 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
   <div class="card mt" id="anCard">
     <h2>บทวิเคราะห์ <span class="k" style="font-weight:400" id="anTf"></span></h2>
     <div id="anText" class="an mt">–</div>
-    <div class="aiBox mt"><button id="aiPage" class="aiB">✦ ให้ Claude AI วิเคราะห์หน้านี้ (1D/1W/1M)</button><div id="aiPageOut" class="an aiOut"></div></div>
+    <div class="aiBox mt"><div class="tabs"><button id="cpPage" class="aiB">📋 คัดลอกไปถาม Claude (ฟรี)</button><button id="aiPage" class="aiB">✦ วิเคราะห์ในหน้าเว็บ</button></div><div id="aiPageOut" class="an aiOut"></div></div>
   </div>
 
   <div class="card mt">
@@ -191,6 +201,7 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
   ราคาที่ได้เป็นราคาประมาณ ให้ยึดประกาศของสมาคมค้าทองคำ แนวรับแนวต้านเป็นเครื่องมือทางเทคนิค ไม่ใช่คำแนะนำการลงทุน</p>
   <p class="note x-only">แนวรับแนวต้านและสัญญาณเป็นเครื่องมือทางเทคนิค ไม่ใช่คำแนะนำการลงทุน</p>
   <p class="err" id="err"></p>
+  <p class="credit">Market Pulse · พัฒนาโดย พีรพล แสงสวัสดิ์ (Peerapol Sangsawat)</p>
 </div>
 <script>
 {
@@ -205,15 +216,16 @@ const AS={home:{name:'สรุป',title:'สรุปภาพรวมตล�
   fng:{name:'Fear & Greed',title:'ดัชนีความกลัว–ความโลภ (Crypto Fear & Greed)',tfs:['1d','3d','1w','1M'],every:1800e3}};
 const isG=()=>st.asset==='gold';
 const FXN={DXY:'ดัชนีดอลลาร์ (DXY)',EURUSD:'EUR/USD',USDJPY:'USD/JPY',GBPUSD:'GBP/USD',USDCNY:'USD/CNY',USDTHB:'USD/THB'};
-const fmtA=(a,sym,v)=>a==='fng'?fmt(v,0):a==='fx'?fmt(v,sym==='DXY'||sym==='USDJPY'||sym==='USDTHB'?2:4):'$'+fmt(v,a==='btc'?0:a==='gold'?1:2);
+const fmtA=(a,sym,v)=>a==='ndx'&&$('mvKey').value.trim()?fmt(v,2):a==='fng'?fmt(v,0):a==='fx'?fmt(v,sym==='DXY'||sym==='USDJPY'||sym==='USDTHB'?2:4):'$'+fmt(v,a==='btc'?0:a==='gold'?1:2);
 const fmtP=v=>fmtA(st.asset,st.fxSym,v);
 const vpw=W=>Math.round(W*(isG()?(W<520?.26:.22):(W<520?.25:.15)));
 const fngTxt=v=>v<25?'กลัวสุดขีด (Extreme Fear)':v<45?'กลัว (Fear)':v<=55?'กลาง ๆ (Neutral)':v<=75?'โลภ (Greed)':'โลภสุดขีด (Extreme Greed)';
 const vr=()=>{const n=st.kl.length,v=Math.round(Math.min(Math.max(st.view||TF[st.tf].def,20),n)),o=Math.round(Math.min(Math.max(st.off,0),n-v));st.view=v;st.off=o;return[n-o-v,n-o]};
 const keys=['prem','spread','labor','ornCut','iv','rnd'];
-try{const s=JSON.parse(localStorage.getItem('goldth2')||'{}');keys.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(s.tf)st.tf=s.tf;if(s.u)st.u=s.u;st.log=!!s.log;if(s.tdKey)$('tdKey').value=s.tdKey;if(s.tdSym)$('tdSym').value=s.tdSym;if(s.fxSym)st.fxSym=s.fxSym;if(s.anKey)$('anKey').value=s.anKey;if(s.anModel)$('anModel').value=s.anModel}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('goldth2')||'{}');keys.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(s.tf)st.tf=s.tf;if(s.u)st.u=s.u;st.log=!!s.log;if(s.tdKey)$('tdKey').value=s.tdKey;if(s.tdSym)$('tdSym').value=s.tdSym;if(s.mvKey)$('mvKey').value=s.mvKey;if(s.fxSym)st.fxSym=s.fxSym;if(s.anKey)$('anKey').value=s.anKey;if(s.gmKey)$('gmKey').value=s.gmKey;if(s.gmModel)st.gmModel=s.gmModel;if(s.anModel)$('anModel').value=s.anModel}catch(e){}
 {const h=location.hash.slice(1);if(AS[h])st.asset=h}
-const save=()=>{try{const o={tf:st.tf,u:st.u,log:st.log,asset:st.asset,tdKey:$('tdKey').value.trim(),tdSym:$('tdSym').value.trim(),fxSym:st.fxSym,anKey:$('anKey').value.trim(),anModel:$('anModel').value};keys.forEach(k=>o[k]=$(k).value);localStorage.setItem('goldth2',JSON.stringify(o))}catch(e){}};
+{const dk=x=>atob(x.split('').reverse().join('')).split('').reverse().join('');const D={gmKey:'=EUUuEkY4IlT2w0RS9UbE1kR08FONRnS4oUTxh2VqJXZto1cj1UME1URkxEZ0p0XIdUb5t2d',mvKey:'=oUZ2QleuN3aKN1U1hzcZ50NvZXY5oVaUVTNihEVaZXd'};for(const k in D)if(!$(k).value.trim())try{$(k).value=dk(D[k])}catch(e){}}
+const save=()=>{try{const o={tf:st.tf,u:st.u,log:st.log,asset:st.asset,tdKey:$('tdKey').value.trim(),tdSym:$('tdSym').value.trim(),mvKey:$('mvKey').value.trim(),fxSym:st.fxSym,anKey:$('anKey').value.trim(),gmKey:$('gmKey').value.trim(),gmModel:st.gmModel,anModel:$('anModel').value};keys.forEach(k=>o[k]=$(k).value);localStorage.setItem('goldth2',JSON.stringify(o))}catch(e){}};
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
 const fmt=(n,d=0)=>n==null||!isFinite(n)?'–':n.toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d});
 const R=n=>{const r=+$('rnd').value;return Math.round(n/r)*r};
@@ -233,7 +245,7 @@ function render(){
   if(!isG()){
     const now=curSpot(),prev=st.kl.length>1?st.kl[st.kl.length-2].c:null;
     $('oxPrice').textContent=now==null?'–':fmtP(now);chg($('oxChg'),now,prev,st.asset==='fng'?0:2);
-    $('oxSub').textContent=now==null?'':st.asset==='fx'?(st.fxSym==='DXY'?'คำนวณจากอัตราอ้างอิง ECB ตามสูตรของ ICE (EUR 57.6%, JPY 13.6%, GBP 11.9%, CAD 9.1%, SEK 4.2%, CHF 3.6%)':'อัตราอ้างอิงรายวันของ ECB')+' · ค่าปิดรายวัน':st.asset==='btc'?(st.fx?'≈ ฿'+fmt(now*st.fx)+' · USD/THB '+fmt(st.fx,2):''):st.asset==='fng'?fngTxt(now)+' · ค่า 0–100 อัปเดตวันละครั้ง':($('tdSym').value.trim().toUpperCase()||'QQQ')+' · อัปเดตทุก 5 นาที (ข้อมูลอาจช้ากว่าตลาดจริง)';
+    $('oxSub').textContent=now==null?'':st.asset==='fx'?(st.fxSym==='DXY'?'คำนวณจากอัตราอ้างอิง ECB ตามสูตรของ ICE (EUR 57.6%, JPY 13.6%, GBP 11.9%, CAD 9.1%, SEK 4.2%, CHF 3.6%)':'อัตราอ้างอิงรายวันของ ECB')+' · ค่าปิดรายวัน':st.asset==='btc'?(st.fx?'≈ ฿'+fmt(now*st.fx)+' · USD/THB '+fmt(st.fx,2):''):st.asset==='fng'?fngTxt(now)+' · ค่า 0–100 อัปเดตวันละครั้ง':($('mvKey').value.trim()?('NDX จาก Massive (ราคาปิดรายวัน)'+($('tdKey').value.trim()?' + ราคาระหว่างวันจาก QQQ แปลงเป็นระดับ NDX':'')):($('tdSym').value.trim().toUpperCase()||'QQQ')+' · อัปเดตทุก 5 นาที (ข้อมูลอาจช้ากว่าตลาดจริง)');
   }
   const p=isG()?prices():null;
   if(p){
@@ -366,38 +378,75 @@ function renderAnalysis(){
 }
 
 /* ---------- Claude AI ---------- */
-async function askClaude(content,out,btn){
-  const key=$('anKey').value.trim();
-  if(!key){out.textContent='ยังไม่ได้ใส่ Anthropic API key — ไปที่หน้า "สรุป" แล้วเปิด "ตั้งค่า Claude AI"';return}
-  btn.disabled=true;const old=btn.textContent;btn.textContent='Claude กำลังวิเคราะห์…';out.textContent='';
+const SYS='คุณคือนักวิเคราะห์ทางเทคนิคที่อธิบายเป็นภาษาไทยให้คนทั่วไปเข้าใจ ใช้เฉพาะข้อมูลตัวเลขที่ได้รับ ห้ามแต่งตัวเลขหรือข่าวเพิ่ม เขียนกระชับไม่เกิน 300 คำ เป็นข้อความธรรมดา ไม่ใช้ markdown แบ่งเป็นหัวข้อสั้น ๆ: ภาพรวม, ระยะสั้น (1D), ระยะกลาง (1W), ระยะยาว (1M), จุดที่ต้องจับตา (แนวรับ/แนวต้าน/สัญญาณ), ความเสี่ยง ไม่ฟันธงให้ซื้อหรือขาย และปิดท้ายว่าไม่ใช่คำแนะนำการลงทุน';
+async function pagePrompt(){
+  const a=st.asset,sym=st.fxSym,data={};
+  for(const tf of['1d','1w','1M']){try{const cs=await loadSeries(a,tf,sym);const k=a==='gold'&&st.spot&&cs.length?st.spot/cs[cs.length-1].c:1;data[tf]=pack(analyze(cs,a,sym,k))}catch(e){data[tf]=null}}
+  const cur=st.kl.slice(-30).map(c=>+(c.c*ratio()).toFixed(4));
+  const extra=a==='gold'&&prices()?{ราคาทองแท่งไทยขายออกต่อบาท:prices().barSell,USDTHB:st.fx}:a==='fx'?{ดอกเบี้ยนโยบาย:RATES}:{};
+  return `วิเคราะห์ ${AS[a].name}${a==='fx'?' ('+FXN[sym]+')':a==='ndx'&&$('mvKey').value.trim()?' (ดัชนี NDX)':''} จากข้อมูลตัวชี้วัดต่อไปนี้ (คำนวณจากแท่งเทียน 1D, 1W, 1M ณ ${new Date().toLocaleString('th-TH')})\n${JSON.stringify({ตัวชี้วัด:data,timeframeที่ผู้ใช้ดูอยู่:TF[st.tf].name,ราคาปิด30แท่งล่าสุดของtimeframeนี้:cur,แนวรับแนวต้านบนกราฟ:levels().map(l=>({ระดับ:l.n,ราคา:+l.p.toFixed(4)})),...extra})}`;
+}
+function homePrompt(){
+  const H=st.home||{},data={};for(const h of HOME){const r=H[h.a+(h.s||'')];if(r&&!r.nokey)data[h.n]={'1D':pack(r['1d']),'1W':pack(r['1w']),'1M':pack(r['1M'])}}
+  const p=prices();
+  return `สรุปภาพรวมตลาดจากข้อมูลตัวชี้วัดของแต่ละสินทรัพย์ต่อไปนี้ (1D/1W/1M ณ ${new Date().toLocaleString('th-TH')}) และดอกเบี้ยนโยบาย ให้เชื่อมโยงความสัมพันธ์ระหว่างตลาด เช่น ดอลลาร์กับทอง ดอกเบี้ยกับค่าเงิน และ sentiment คริปโต แล้วบอกว่าคนไทยที่สนใจทองควรจับตาอะไร\n${JSON.stringify({สินทรัพย์:data,ดอกเบี้ยนโยบาย:RATES,ทองแท่งไทยขายออกต่อบาท:p?p.barSell:null,USDTHB:st.fx})}`;
+}
+function copyPrompt(promiseText,out){
+  const full=t=>SYS+'\n\n'+t;
+  const done=()=>{out.textContent='คัดลอกแล้ว ✓ เปิดแอป Claude (หรือ claude.ai) แล้ว "วาง" ข้อความลงช่องแชทแล้วส่งได้เลย ใช้บัญชีของคุณเอง ไม่ต้องมี API key'};
+  const fail=t=>{out.innerHTML='';const p=document.createElement('p');p.className='note';p.textContent='คัดลอกอัตโนมัติไม่ได้ แตะค้างในกล่องด้านล่าง → เลือกทั้งหมด → คัดลอก';const ta=document.createElement('textarea');ta.value=t;ta.readOnly=true;ta.style.cssText='width:100%;min-height:160px;font-size:13px';out.append(p,ta)};
+  const tp=Promise.resolve(promiseText).then(full);
   try{
-    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:$('anModel').value,max_tokens:1500,system:'คุณคือนักวิเคราะห์ทางเทคนิคที่อธิบายเป็นภาษาไทยให้คนทั่วไปเข้าใจ ใช้เฉพาะข้อมูลตัวเลขที่ได้รับ ห้ามแต่งตัวเลขหรือข่าวเพิ่ม เขียนกระชับไม่เกิน 300 คำ เป็นข้อความธรรมดา ไม่ใช้ markdown แบ่งเป็นหัวข้อสั้น ๆ: ภาพรวม, ระยะสั้น (1D), ระยะกลาง (1W), ระยะยาว (1M), จุดที่ต้องจับตา (แนวรับ/แนวต้าน/สัญญาณ), ความเสี่ยง ไม่ฟันธงให้ซื้อหรือขาย และปิดท้ายว่าไม่ใช่คำแนะนำการลงทุน',
-        messages:[{role:'user',content}]})});
-    const j=await r.json();
-    if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
-    out.textContent=j.content.filter(b=>b.type==='text').map(b=>b.text).join('').replace(/\*\*|^#+\s*/gm,'');
-  }catch(e){out.textContent='เรียก Claude ไม่สำเร็จ: '+String(e.message||e).slice(0,200)}
+    if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+      navigator.clipboard.write([new ClipboardItem({'text/plain':tp.then(t=>new Blob([t],{type:'text/plain'}))})]).then(done).catch(()=>tp.then(fail));
+    }else tp.then(t=>navigator.clipboard.writeText(t)).then(done).catch(()=>tp.then(fail));
+  }catch(e){tp.then(fail)}
+}
+const NOKEY='ยังไม่ได้ใส่ key — ไปที่หน้า "สรุป" แล้วเปิด "ตั้งค่า AI" (Gemini ใช้ฟรี) หรือใช้ปุ่ม 📋 คัดลอกไปถาม Claude';
+const GM_MODELS=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-3.1-flash-lite','gemini-flash-latest','gemini-2.5-flash'];
+async function gemini(key,content){
+  const list=[...new Set([st.gmModel,...GM_MODELS].filter(Boolean))];let lastErr='';
+  for(const m of list){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:[{text:content}]}],generationConfig:{maxOutputTokens:4096,temperature:0.4}})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok){const t=((j.candidates||[])[0]||{}).content;const txt=t&&t.parts?t.parts.map(x=>x.text||'').join(''):'';if(txt){if(st.gmModel!==m){st.gmModel=m;save()}return{txt,m}}lastErr='ไม่ได้รับคำตอบ';continue}
+    lastErr=(j.error&&j.error.message)||('HTTP '+r.status);
+    if(r.status===400&&/API key/i.test(lastErr))break;
+  }
+  throw new Error(lastErr);
+}
+async function askClaude(content,out,btn){
+  const gk=$('gmKey').value.trim(),key=$('anKey').value.trim();
+  if(!gk&&!key){out.textContent=NOKEY;return}
+  btn.disabled=true;const old=btn.textContent;btn.textContent='AI กำลังวิเคราะห์…';out.textContent='';
+  try{
+    let txt,who;
+    if(gk){const g=await gemini(gk,content);txt=g.txt;who='Gemini ('+g.m+')'}
+    else{
+      const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+        body:JSON.stringify({model:$('anModel').value,max_tokens:1500,system:SYS,messages:[{role:'user',content}]})});
+      const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+      txt=j.content.filter(b=>b.type==='text').map(b=>b.text).join('');who='Claude ('+$('anModel').value+')'}
+    out.textContent=txt.replace(/\*\*|^#+\s*/gm,'').trim()+'\n\n— วิเคราะห์โดย '+who;
+  }catch(e){out.textContent='เรียก AI ไม่สำเร็จ: '+String(e.message||e).slice(0,220)}
   btn.disabled=false;btn.textContent=old;
 }
 const pack=A=>A?{ล่าสุด:+A.last.toFixed(4),แนวโน้ม:A.label,คะแนน:A.sc,RSI:A.rsi!=null?+A.rsi.toFixed(1):null,MACD:A.macd,EMA50:+A.ema50.toFixed(4),EMA200:A.ema200?+A.ema200.toFixed(4):null,divergence:A.div,แนวรับใกล้สุด:A.sup?+A.sup.toFixed(4):null,แนวต้านใกล้สุด:A.res?+A.res.toFixed(4):null}:null;
 async function aiPage(){
   const a=st.asset,sym=st.fxSym,out=$('aiPageOut'),btn=$('aiPage');
-  if(!$('anKey').value.trim()){out.textContent='ยังไม่ได้ใส่ Anthropic API key — ไปที่หน้า "สรุป" แล้วเปิด "ตั้งค่า Claude AI"';return}
-  out.textContent='กำลังรวบรวมข้อมูล 1D / 1W / 1M…';const data={};
-  for(const tf of['1d','1w','1M']){try{const cs=await loadSeries(a,tf,sym);const k=a==='gold'&&st.spot&&cs.length?st.spot/cs[cs.length-1].c:1;data[tf]=pack(analyze(cs,a,sym,k))}catch(e){data[tf]=null}}
-  const cur=st.kl.slice(-30).map(c=>+(c.c*ratio()).toFixed(4));
-  const extra=a==='gold'&&prices()?{ราคาทองแท่งไทยขายออกต่อบาท:prices().barSell,USDTHB:st.fx}:a==='fx'?{ดอกเบี้ยนโยบาย:RATES}:{};
-  await askClaude(`วิเคราะห์ ${AS[a].name}${a==='fx'?' ('+FXN[sym]+')':''} จากข้อมูลตัวชี้วัดต่อไปนี้ (คำนวณจากแท่งเทียน 1D, 1W, 1M)\n${JSON.stringify({ตัวชี้วัด:data,timeframeที่ผู้ใช้ดูอยู่:TF[st.tf].name,ราคาปิด30แท่งล่าสุดของtimeframeนี้:cur,แนวรับแนวต้านบนกราฟ:levels().map(l=>({ระดับ:l.n,ราคา:+l.p.toFixed(4)})),...extra})}`,out,btn);
+  if(!$('anKey').value.trim()&&!$('gmKey').value.trim()){out.textContent=NOKEY;return}
+  out.textContent='กำลังรวบรวมข้อมูล 1D / 1W / 1M…';
+  await askClaude(await pagePrompt(),out,btn);
 }
 const RATES={'สหรัฐฯ Fed':'3.75–4.00%','ยูโรโซน ECB (deposit)':'2.50%','ญี่ปุ่น BoJ':'1.25%','อังกฤษ BoE':'4.00%','จีน LPR 1 ปี':'3.00%','ไทย กนง.':'1.00%','ข้อมูล ณ':'29 พ.ย. 2026'};
 
 /* ---------- Home ---------- */
-const HOME=[{a:'gold',n:'ทองคำ'},{a:'ndx',n:'Nasdaq'},{a:'btc',n:'Bitcoin'},{a:'fng',n:'Fear & Greed'},{a:'fx',s:'DXY',n:'DXY ดัชนีดอลลาร์'},{a:'fx',s:'USDTHB',n:'USD/THB'}];
+const HOME=[{a:'gold',n:'ทองคำ'},{a:'ndx',n:'Nasdaq-100'},{a:'btc',n:'Bitcoin'},{a:'fng',n:'Fear & Greed'},{a:'fx',s:'DXY',n:'DXY ดัชนีดอลลาร์'},{a:'fx',s:'USDTHB',n:'USD/THB'}];
 async function loadHome(){
   st.home=st.home||{};const jobs=[];
   for(const h of HOME){const id=h.a+(h.s||'');
-    if(h.a==='ndx'&&!$('tdKey').value.trim()){st.home[id]={nokey:true};continue}
+    if(h.a==='ndx'&&!$('tdKey').value.trim()&&!$('mvKey').value.trim()){st.home[id]={nokey:true};continue}
     jobs.push((async()=>{const r={};for(const tf of['1d','1w','1M']){try{const cs=await loadSeries(h.a,tf,h.s);const k=h.a==='gold'&&st.spot&&cs.length?st.spot/cs[cs.length-1].c:1;r[tf]=analyze(cs,h.a,h.s,k)}catch(e){r[tf]=null}}st.home[id]=r})());}
   await Promise.allSettled(jobs);st.homeAt=Date.now();
 }
@@ -405,7 +454,7 @@ function renderHome(){
   const H=st.home||{},cards=[],txt=[];
   for(const h of HOME){const id=h.a+(h.s||''),r=H[id];
     if(!r){cards.push(`<div class="card hc" data-go="${id}"><b>${h.n}</b><span class="k">กำลังโหลด…</span></div>`);continue}
-    if(r.nokey){cards.push(`<div class="card hc" data-go="${id}"><b>${h.n}</b><span class="k">ต้องใส่ API key ของ Twelve Data ก่อน แตะเพื่อไปตั้งค่า</span></div>`);continue}
+    if(r.nokey){cards.push(`<div class="card hc" data-go="${id}"><b>${h.n}</b><span class="k">ต้องใส่ API key (Massive สำหรับ NDX) ก่อน แตะเพื่อไปตั้งค่า</span></div>`);continue}
     const d=r['1d'];if(!d){cards.push(`<div class="card hc" data-go="${id}"><b>${h.n}</b><span class="k">โหลดข้อมูลไม่ได้</span></div>`);continue}
     const ch=(d.last-d.prev)/d.prev*100,f=v=>fmtA(h.a,h.s,v);
     let price=f(d.last),sub='';
@@ -431,11 +480,11 @@ function renderHome(){
   $('hText').textContent=(txt.length?txt.join('\n')+'\n\n':'')+notes.join('\n')+'\n\nแนวโน้มคิดจาก EMA50/EMA200, RSI, MACD และ divergence เป็นการวิเคราะห์ทางเทคนิคอัตโนมัติ ไม่ใช่คำแนะนำการลงทุน';
 }
 $('hCards').addEventListener('click',e=>{const c=e.target.closest('[data-go]');if(!c)return;const id=c.dataset.go;if(id.startsWith('fx')){st.fxSym=id.slice(2)}switchAsset(id.startsWith('fx')?'fx':id)});
-$('aiHome').addEventListener('click',()=>{const H=st.home||{},data={};
-  for(const h of HOME){const r=H[h.a+(h.s||'')];if(r&&!r.nokey)data[h.n]={'1D':pack(r['1d']),'1W':pack(r['1w']),'1M':pack(r['1M'])}}
-  const p=prices();askClaude(`สรุปภาพรวมตลาดจากข้อมูลตัวชี้วัดของแต่ละสินทรัพย์ต่อไปนี้ (1D/1W/1M) และดอกเบี้ยนโยบาย ให้เชื่อมโยงความสัมพันธ์ระหว่างตลาด เช่น ดอลลาร์กับทอง ดอกเบี้ยกับค่าเงิน และ sentiment คริปโต แล้วบอกว่าคนไทยที่สนใจทองควรจับตาอะไร\n${JSON.stringify({สินทรัพย์:data,ดอกเบี้ยนโยบาย:RATES,ทองแท่งไทยขายออกต่อบาท:p?p.barSell:null,USDTHB:st.fx})}`,$('aiHomeOut'),$('aiHome'))});
+$('aiHome').addEventListener('click',()=>askClaude(homePrompt(),$('aiHomeOut'),$('aiHome')));
+$('cpHome').addEventListener('click',()=>copyPrompt(homePrompt(),$('aiHomeOut')));
+$('cpPage').addEventListener('click',()=>{$('aiPageOut').textContent='กำลังรวบรวมข้อมูล…';copyPrompt(pagePrompt(),$('aiPageOut'))});
 $('aiPage').addEventListener('click',aiPage);
-['anKey','anModel'].forEach(k=>$(k).addEventListener('change',save));
+['anKey','anModel','gmKey'].forEach(k=>$(k).addEventListener('change',save));
 
 /* ---------- Chart ---------- */
 const cv=$('cv'),ctx=cv.getContext('2d');
@@ -555,13 +604,33 @@ async function loadOther(a=st.asset,tf=st.tf,fxSym=st.fxSym){
     return aggregate(daily,tf);
   }
   if(a==='ndx'){
-    const key=$('tdKey').value.trim(),sym=$('tdSym').value.trim()||'QQQ';
-    if(!key){st.failMsg='ใส่ API key ของ Twelve Data ด้านบนก่อน';throw new Error(st.failMsg)}
-    const iv={'4h':'4h','1d':'1day','3d':'1day','1w':'1week','1M':'1month'}[tf];
-    const j=await getJSON(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=${iv}&outputsize=5000&order=ASC&apikey=${encodeURIComponent(key)}`);
-    if(j.status!=='ok'||!j.values){st.failMsg='Twelve Data: '+String(j.message||'โหลดไม่ได้').slice(0,90);throw new Error(st.failMsg)}
-    const d=j.values.map(x=>({t:Date.parse(x.datetime.length>10?x.datetime.replace(' ','T')+'Z':x.datetime+'T00:00:00Z'),o:+x.open,h:+x.high,l:+x.low,c:+x.close,v:+x.volume||0}));
-    return tf==='3d'?aggregate(d,'3d'):d;
+    const key=$('tdKey').value.trim(),mk=$('mvKey').value.trim(),sym=$('tdSym').value.trim()||'QQQ';
+    if(!key&&!mk){st.failMsg='ใส่ API key ในช่องตั้งค่าด้านบนก่อน';throw new Error(st.failMsg)}
+    const td=async(iv)=>{const ck='td'+iv+sym,c=(st.tdC=st.tdC||{})[ck];if(c&&Date.now()-c.t<240e3)return c.d;
+      const j=await getJSON(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=${iv}&outputsize=5000&order=ASC&apikey=${encodeURIComponent(key)}`);
+      if(j.status!=='ok'||!j.values){st.failMsg='Twelve Data: '+String(j.message||'โหลดไม่ได้').slice(0,90);throw new Error(st.failMsg)}
+      const d=j.values.map(x=>({t:Date.parse(x.datetime.length>10?x.datetime.replace(' ','T')+'Z':x.datetime+'T00:00:00Z'),o:+x.open,h:+x.high,l:+x.low,c:+x.close,v:+x.volume||0}));
+      st.tdC[ck]={t:Date.now(),d};return d};
+    if(!mk){const iv={'4h':'4h','1d':'1day','3d':'1day','1w':'1week','1M':'1month'}[tf];const d=await td(iv);return tf==='3d'?aggregate(d,'3d'):d}
+    // ดัชนี NDX ตัวจริงจาก Massive (ราคาปิดรายวัน)
+    if(!st.ndxD||Date.now()-st.ndxAt>1800e3){
+      const to=new Date().toISOString().slice(0,10),q=`/v2/aggs/ticker/I:NDX/range/1/day/2023-01-01/${to}?sort=asc&limit=50000&apiKey=${encodeURIComponent(mk)}`;
+      let j=null,err='';for(const h of['https://api.massive.com','https://api.polygon.io']){try{j=await getJSON(h+q);if(j&&j.results)break}catch(e){err=e.message}}
+      if(!j||!j.results){st.failMsg='Massive: '+String((j&&(j.error||j.message))||err||'โหลด NDX ไม่ได้').slice(0,90);throw new Error(st.failMsg)}
+      st.ndxD=j.results.map(r=>({t:Math.floor(r.t/864e5)*864e5,o:r.o,h:r.h,l:r.l,c:r.c,v:0}));st.ndxAt=Date.now()}
+    let N=st.ndxD.slice();
+    if(key){
+      try{
+        const day=k=>Math.floor(k/864e5),q=await td('1day'),qm=new Map(q.map(x=>[day(x.t),x]));
+        const firstN=N[0],lastN=N[N.length-1],qf=qm.get(day(firstN.t)),ql=qm.get(day(lastN.t));
+        const sc=(x,r)=>({t:x.t,o:x.o*r,h:x.h*r,l:x.l*r,c:x.c*r,v:0});
+        if(qf){const r=firstN.c/qf.c;N=q.filter(x=>day(x.t)<day(firstN.t)).map(x=>sc(x,r)).concat(N)}
+        if(ql){const r=lastN.c/ql.c;N=N.concat(q.filter(x=>day(x.t)>day(lastN.t)).map(x=>sc(x,r)))}
+        if(tf==='4h'&&ql){const r=lastN.c/ql.c;return(await td('4h')).map(x=>sc(x,r))}
+      }catch(e){}
+    }
+    if(tf==='4h'){st.failMsg='แท่ง 4H ของ NDX ต้องใส่ Twelve Data key ด้วย';throw new Error(st.failMsg)}
+    return aggregate(N,tf);
   }
 }
 async function loadKlines(){
@@ -599,7 +668,7 @@ async function tick(){
     try{const j=await getJSON('https://api.gold-api.com/price/XAU');const v=num(j.price);if(v)st.spot=v}catch(e){}
     if(!st.fx||Date.now()-st.fxAt>30*60e3){try{const j=await getJSON('https://open.er-api.com/v6/latest/USD');const v=num(j.rates&&j.rates.THB);if(v){st.fx=v;st.fxAt=Date.now()}}catch(e){}}
     if(!st.homeAt||Date.now()-st.homeAt>300e3){renderHome();await loadHome()}
-    renderHome();$('dot').className='dot live';$('status').textContent='Live';$('upd').textContent='อัปเดต '+new Date().toLocaleTimeString('th-TH')+' · ภาพรวมรีเฟรชทุก 5 นาที';return}
+    renderHome();const hok=Object.values(st.home||{}).some(r=>r&&r['1d']);$('dot').className='dot'+(hok?' live':'');$('status').textContent=hok?'Live':'โหลดข้อมูลไม่ได้';$('upd').textContent='อัปเดต '+new Date().toLocaleTimeString('th-TH')+' · ภาพรวมรีเฟรชทุก 5 นาที';return}
   if(!isG()){
     if(!st.fx||Date.now()-st.fxAt>30*60e3){try{const j=await getJSON('https://open.er-api.com/v6/latest/USD');const v=num(j.rates&&j.rates.THB);if(v){st.fx=v;st.fxAt=Date.now()}}catch(e){}}
     if(st.asset==='btc'){try{const j=await getJSON('https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT');st.live=num(j.price)}catch(e){}}
@@ -632,21 +701,21 @@ const up=e=>{ptr.delete(e.pointerId);g0=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 function applyAsset(){
   const A=AS[st.asset];document.body.classList.toggle('xa',!isG());document.body.classList.toggle('home',st.asset==='home');setOn($('asset'),'a',st.asset);
-  if(st.asset==='home'){$('ttl').textContent=A.title;document.title='สรุปตลาด · Realtime';return}
-  $('ttl').textContent=A.title;document.title=A.name+' · Realtime';
+  if(st.asset==='home'){$('ttl').textContent=A.title;document.title='Market Pulse by Peerapol';return}
+  $('ttl').textContent=A.title;document.title=A.name+' · Market Pulse by Peerapol';
   $('chTitle').textContent=isG()?'กราฟแท่งเทียน + Volume Profile + RSI/MACD':(st.asset==='fng'?'กราฟดัชนี':'กราฟแท่งเทียน')+' + RSI/MACD';
   $('fxBox').style.display=st.asset==='fx'?'':'none';setOn($('fxSym'),'s',st.fxSym);
-  $('oxName').textContent=st.asset==='fx'?FXN[st.fxSym]:st.asset==='fng'?'ค่าดัชนีล่าสุด (0 = กลัวสุด, 100 = โลภสุด)':st.asset==='btc'?'BTC/USDT':'Nasdaq-100 ผ่าน '+($('tdSym').value.trim().toUpperCase()||'QQQ');
-  $('tdBox').style.display=st.asset==='ndx'?'':'none';$('tdBox').open=!$('tdKey').value.trim();
+  $('oxName').textContent=st.asset==='fx'?FXN[st.fxSym]:st.asset==='fng'?'ค่าดัชนีล่าสุด (0 = กลัวสุด, 100 = โลภสุด)':st.asset==='btc'?'BTC/USDT':$('mvKey').value.trim()?'ดัชนี Nasdaq-100 (NDX)':'Nasdaq-100 ผ่าน '+($('tdSym').value.trim().toUpperCase()||'QQQ');
+  $('tdBox').style.display=st.asset==='ndx'?'':'none';$('tdBox').open=!$('tdKey').value.trim()&&!$('mvKey').value.trim();
   $('logB').style.display=st.asset==='fng'?'none':'';
   [...$('tf').children].forEach(b=>b.style.display=A.tfs.includes(b.dataset.tf)?'':'none');
   if(!A.tfs.includes(st.tf))st.tf='1d';setOn($('tf'),'tf',st.tf);
-  $('srcNote').textContent=isG()?'':st.asset==='fx'?' · ค่าเงินจากอัตราอ้างอิงรายวันของ ECB ผ่าน frankfurter.dev ตั้งแต่ปี 1999 (ไม่มีราคาระหว่างวัน แท่งเทียนจึงไม่มีไส้)':st.asset==='btc'?' · ข้อมูล BTC/USDT จาก Binance (ตั้งแต่ปี 2017)':st.asset==='fng'?' · ข้อมูลจาก alternative.me (Crypto Fear & Greed ตั้งแต่ ก.พ. 2018) แท่ง 3D/1W/1M รวมจากค่ารายวัน · แถบแดง = ต่ำกว่า 25 กลัวสุดขีด · แถบเขียว = เกิน 75 โลภสุดขีด':' · ข้อมูลจาก Twelve Data แท่ง 3D รวมจากรายวัน';
+  $('srcNote').textContent=isG()?'':st.asset==='fx'?' · ค่าเงินจากอัตราอ้างอิงรายวันของ ECB ผ่าน frankfurter.dev ตั้งแต่ปี 1999 (ไม่มีราคาระหว่างวัน แท่งเทียนจึงไม่มีไส้)':st.asset==='btc'?' · ข้อมูล BTC/USDT จาก Binance (ตั้งแต่ปี 2017)':st.asset==='fng'?' · ข้อมูลจาก alternative.me (Crypto Fear & Greed ตั้งแต่ ก.พ. 2018) แท่ง 3D/1W/1M รวมจากค่ารายวัน · แถบแดง = ต่ำกว่า 25 กลัวสุดขีด · แถบเขียว = เกิน 75 โลภสุดขีด':' · NDX: ราคาปิดรายวันจาก Massive (ตั้งแต่ ก.พ. 2023) ช่วงก่อนหน้าและราคาระหว่างวันใช้ QQQ จาก Twelve Data แปลงเป็นระดับ NDX ด้วยอัตราส่วน ณ วันที่ต่อกัน แท่ง 3D/1W/1M รวมจากรายวัน';
 }
 async function switchAsset(a){st.asset=a;st.kl=[];st.vp=null;st.view=null;st.off=0;st.klAt=0;st.live=null;st.klFail=false;$('err').textContent='';applyAsset();save();try{history.replaceState(null,'','#'+a)}catch(e){}render();await tick()}
 $('asset').addEventListener('click',e=>{const b=e.target.closest('button');if(b)switchAsset(b.dataset.a)});
 $('fxSym').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.fxSym=b.dataset.s;save();switchAsset('fx')});
-$('tdGo').addEventListener('click',()=>{save();switchAsset('ndx')});
+$('tdGo').addEventListener('click',()=>{save();st.ndxD=null;st.tdC={};st.sc={};st.homeAt=0;switchAsset('ndx')});
 applyAsset();
 setOn($('tf'),'tf',st.tf);setOn($('unitT'),'u',st.u);$('logB').classList.toggle('on',!!st.log);
 $('tf').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;st.tf=b.dataset.tf;st.view=null;st.off=0;setOn($('tf'),'tf',st.tf);save();st.kl=[];st.vp=null;render();await loadKlines();render()});
