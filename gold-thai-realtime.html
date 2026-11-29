@@ -88,7 +88,7 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
       </div>
     </div>
     <div class="row mt">
-      <div class="tabs" id="unitT"><button data-u="thb" class="on">฿/บาททองคำ</button><button data-u="usd">USD/oz</button></div>
+      <div class="tabs" id="unitT"><button data-u="thb" class="on">฿/บาททองคำ</button><button data-u="usd">USD/oz</button></div><div class="tabs"><button id="logB">Log scale</button></div>
       <span class="k" id="vpInfo"></span>
     </div>
     <div class="row mt zoom"><div class="tabs"><button id="zOut" aria-label="ซูมออก">－ ซูมออก</button><button id="zIn" aria-label="ซูมเข้า">＋ ซูมเข้า</button><button id="zR">ล่าสุด</button></div><span class="k"><b id="zn">–</b> แท่ง · ถ่างสองนิ้วเพื่อซูม · ลากซ้าย-ขวาเพื่อเลื่อน</span></div>
@@ -96,7 +96,7 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
     <p class="note"><span style="color:var(--dn)">━ แนวต้าน</span> · <span style="color:var(--up)">━ แนวรับ</span> · <span style="color:var(--gold2)">━ POC</span> (ราคาที่ซื้อขายหนาแน่นที่สุด) · แถบสีทอง = Value Area 70% · <span style="color:var(--up)">● Bullish divergence</span> · <span style="color:var(--dn)">● Bearish divergence</span></p>
     <h2 class="mt" style="font-size:16px">สัญญาณ Divergence ล่าสุด</h2>
     <table class="mt"><thead><tr><th>วันที่แท่ง</th><th>ประเภท</th><th>จาก</th><th>ราคา $ / ฿</th></tr></thead><tbody id="divList"></tbody></table>
-    <p class="note">Bullish = ราคาทำ Low ต่ำลง แต่ RSI/MACD ทำ Low สูงขึ้น (แรงขายอ่อนลง) · Bearish = ราคาทำ High สูงขึ้น แต่ RSI/MACD ทำ High ต่ำลง · ใช้ RSI 14 และ MACD 12,26,9 · จุดล่าสุดยืนยันหลังจบไปแล้ว 2 แท่ง</p>
+    <p class="note">Bullish = ราคาทำ Low ต่ำลง แต่ RSI/MACD ทำ Low สูงขึ้น (แรงขายอ่อนลง) · Bearish = ราคาทำ High สูงขึ้น แต่ RSI/MACD ทำ High ต่ำลง · ใช้ RSI 14 และ MACD 12,26,9 · จุดล่าสุดยืนยันหลังจบไปแล้ว 2 แท่ง<br>แท่ง 1M: ช่วง 1971–2020 ใช้ราคาเฉลี่ยรายเดือน (ไม่มีไส้เทียนและวอลุ่มจริง Volume Profile ช่วงนั้นถ่วงตามเวลา) ส่วนตั้งแต่ 2021 ใช้ข้อมูล PAXG</p>
   </div>
 
   <div class="card mt">
@@ -143,12 +143,12 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
 {
 const $=id=>document.getElementById(id);
 const G_BAHT=15.244,G_ORN=15.16,G_OZ=31.1035,PUR=0.965,K=G_BAHT/G_OZ*PUR;
-const TF={'4h':{iv:'4h',n:1000,def:180,name:'แท่ง 4 ชั่วโมง'},'1d':{iv:'1d',n:1000,def:180,name:'แท่ง 1 วัน'},'3d':{iv:'3d',n:700,def:120,name:'แท่ง 3 วัน'},'1w':{iv:'1w',n:400,def:156,name:'แท่ง 1 สัปดาห์'},'1M':{iv:'1M',n:150,def:80,name:'แท่ง 1 เดือน'}};
+const TF={'4h':{iv:'4h',n:1000,def:180,name:'แท่ง 4 ชั่วโมง'},'1d':{iv:'1d',n:1000,def:180,name:'แท่ง 1 วัน'},'3d':{iv:'3d',n:700,def:120,name:'แท่ง 3 วัน'},'1w':{iv:'1w',n:400,def:156,name:'แท่ง 1 สัปดาห์'},'1M':{iv:'1M',n:150,def:335,name:'แท่ง 1 เดือน'}};
 const st={spot:null,fx:null,fxAt:0,first:null,tf:'1d',u:'thb',kl:[],vp:null,timer:null,klAt:0,view:null,off:0};
 const vr=()=>{const n=st.kl.length,v=Math.round(Math.min(Math.max(st.view||TF[st.tf].def,20),n)),o=Math.round(Math.min(Math.max(st.off,0),n-v));st.view=v;st.off=o;return[n-o-v,n-o]};
 const keys=['prem','spread','labor','ornCut','iv','rnd'];
-try{const s=JSON.parse(localStorage.getItem('goldth2')||'{}');keys.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(s.tf)st.tf=s.tf;if(s.u)st.u=s.u}catch(e){}
-const save=()=>{try{const o={tf:st.tf,u:st.u};keys.forEach(k=>o[k]=$(k).value);localStorage.setItem('goldth2',JSON.stringify(o))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('goldth2')||'{}');keys.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(s.tf)st.tf=s.tf;if(s.u)st.u=s.u;st.log=!!s.log}catch(e){}
+const save=()=>{try{const o={tf:st.tf,u:st.u,log:st.log};keys.forEach(k=>o[k]=$(k).value);localStorage.setItem('goldth2',JSON.stringify(o))}catch(e){}};
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
 const fmt=(n,d=0)=>n==null||!isFinite(n)?'–':n.toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d});
 const R=n=>{const r=+$('rnd').value;return Math.round(n/r)*r};
@@ -258,17 +258,17 @@ function draw(){
   if(live){const lc=full[full.length-1],v=live/r;lc.c=v;lc.h=Math.max(lc.h,v);lc.l=Math.min(lc.l,v)}
   const[s0,s1]=vr(),cs2=full.slice(s0,s1);
   let mn=vp.lo,mx=vp.hi;for(const c of cs2){mn=Math.min(mn,c.l);mx=Math.max(mx,c.h)}
-  const pad=(mx-mn)*.04;mn-=pad;mx+=pad;
-  const nC=cs2.length,cw=(px1-Lp)/nC,Y=v=>T+(PB-T)*(1-(v-mn)/(mx-mn)),Xi=i=>Lp+cw*(i+.5);
+  const lg=st.log,f=v=>lg?Math.log(Math.max(v,1e-6)):v,fi=v=>lg?Math.exp(v):v;
+  {const a=f(mn),b=f(mx),pd=(b-a)*.04;mn=fi(a-pd);mx=fi(b+pd)}
+  const nC=cs2.length,cw=(px1-Lp)/nC,Y=v=>T+(PB-T)*(1-(f(v)-f(mn))/(f(mx)-f(mn))),Xi=i=>Lp+cw*(i+.5);
   ctx.strokeStyle=line;ctx.fillStyle=mut;ctx.lineWidth=1;ctx.textAlign='right';ctx.textBaseline='middle';
   const alt=v=>st.u==='usd'?toThb(v*r):v*r;
-  for(let i=0;i<=5;i++){const v=mn+(mx-mn)*i/5,y=Y(v);ctx.beginPath();ctx.moveTo(Lp,y);ctx.lineTo(W-Rp,y);ctx.stroke();ctx.fillStyle=mut;ctx.textAlign='right';ctx.fillText((st.u==='usd'?'$':'฿')+fmt(conv(v)),Lp-6,y);
+  for(let i=0;i<=5;i++){const v=fi(f(mn)+(f(mx)-f(mn))*i/5),y=Y(v);ctx.beginPath();ctx.moveTo(Lp,y);ctx.lineTo(W-Rp,y);ctx.stroke();ctx.fillStyle=mut;ctx.textAlign='right';ctx.fillText((st.u==='usd'?'$':'฿')+fmt(conv(v)),Lp-6,y);
     if(i>0&&i<5){const a=alt(v);if(a!=null){ctx.textAlign='left';ctx.fillStyle=mut;ctx.fillText((st.u==='usd'?'฿':'$')+fmt(a),W-Rp-VPW+2,y-8)}}}
   ctx.textAlign='center';ctx.textBaseline='top';const nT=small?2:4;
   for(let i=0;i<=nT;i++){const ci=Math.round((nC-1)*i/nT),d=new Date(cs2[ci].t);const lab=d.toLocaleDateString('th-TH',st.tf==='4h'||st.tf==='1d'?{day:'numeric',month:'short'}:st.tf==='1M'?{year:'numeric'}:{month:'short',year:'2-digit'});ctx.fillText(lab,Math.min(Math.max(Xi(ci),Lp+24),px1-24),H-B+6)}
   // volume profile bars
-  const bh=(PB-T)*vp.step/(mx-mn);
-  vp.bins.forEach((v,i)=>{const y=Y(vp.lo+(i+1)*vp.step),w=VPW*v/vp.max;
+  vp.bins.forEach((v,i)=>{const y=Y(vp.lo+(i+1)*vp.step),bh=Y(vp.lo+i*vp.step)-y,w=VPW*v/vp.max;
     ctx.fillStyle=i===vp.pocI?'rgba(201,151,28,.95)':(i>=vp.vaL&&i<=vp.vaH?'rgba(201,151,28,.45)':'rgba(140,140,150,.3)');
     ctx.fillRect(W-Rp-w,y,w,Math.max(1,bh-1))});
   // candles
@@ -328,7 +328,20 @@ async function loadKlines(){
   const t=TF[st.tf],q=`/api/v3/klines?symbol=PAXGUSDT&interval=${t.iv}&limit=${t.n}`;
   let d=null;for(const h of['https://data-api.binance.vision','https://api.binance.com']){try{d=await getJSON(h+q);break}catch(e){}}
   if(!d){st.klFail=true;$('err').textContent+=' โหลดข้อมูลวอลุ่มไม่ได้';return}st.klFail=false;
-  st.kl=d.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));st.klAt=Date.now();
+  let kl=d.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));
+  if(st.tf==='1M'){
+    // ต่อประวัติราคาทองรายเดือนย้อนหลัง (ค่าเฉลี่ยรายเดือน) ตั้งแต่ปี 1971 ก่อนช่วงที่ PAXG มีข้อมูล
+    try{
+      if(!st.hist){const txt=await (await fetch('https://raw.githubusercontent.com/datasets/gold-prices/main/data/monthly.csv',{cache:'no-store'})).text();
+        st.hist=txt.trim().split('\n').slice(1).map(r=>{const[dt,p]=r.split(',');const[y,m]=dt.split('-').map(Number);return{t:Date.UTC(y,m-1,1),p:+p}}).filter(x=>isFinite(x.p)&&x.t>=Date.UTC(1971,0,1))}
+      const cut=Date.UTC(2021,0,1),px=kl.filter(c=>c.t>=cut),vs=px.map(c=>c.v).sort((a,b)=>a-b),med=vs[vs.length>>1]||1;
+      px.forEach(c=>c.v/=med);
+      const old=st.hist.filter(x=>x.t<cut).map((x,i,a)=>{const o=i?a[i-1].p:x.p;return{t:x.t,o,c:x.p,h:Math.max(o,x.p),l:Math.min(o,x.p),v:1,hist:true}});
+      if(old.length&&px.length)px[0].o=old[old.length-1].c;
+      kl=old.concat(px);
+    }catch(e){$('err').textContent+=' โหลดประวัติรายเดือนย้อนหลังไม่ได้ (แสดงเฉพาะช่วง PAXG)'}
+  }
+  st.kl=kl;st.klAt=Date.now();
 }
 async function tick(){
   let ok=true;$('err').textContent='';
@@ -356,8 +369,9 @@ cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId)||!st.kl.length)re
   else{if(!g0||g0.mode!=='p')g0={mode:'p',x:e.clientX,o:st.off};const cw=plotW()/st.view;st.off=g0.o+(e.clientX-g0.x)/cw;render()}});
 const up=e=>{ptr.delete(e.pointerId);g0=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-setOn($('tf'),'tf',st.tf);setOn($('unitT'),'u',st.u);
+setOn($('tf'),'tf',st.tf);setOn($('unitT'),'u',st.u);$('logB').classList.toggle('on',!!st.log);
 $('tf').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;st.tf=b.dataset.tf;st.view=null;st.off=0;setOn($('tf'),'tf',st.tf);save();st.kl=[];st.vp=null;render();await loadKlines();render()});
+$('logB').addEventListener('click',()=>{st.log=!st.log;$('logB').classList.toggle('on',st.log);save();draw()});
 $('unitT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.u=b.dataset.u;setOn($('unitT'),'u',st.u);save();draw()});
 ['prem','spread','labor','ornCut','fxMan','spotMan','rnd'].forEach(k=>$(k).addEventListener('input',()=>{save();render()}));
 ['wt','unit','kind'].forEach(k=>$(k).addEventListener('input',()=>calc()));
