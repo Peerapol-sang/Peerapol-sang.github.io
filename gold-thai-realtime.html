@@ -75,16 +75,16 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
     </div>
   </div>
   <div class="mini">
-    <div class="card"><div class="k">Gold Spot (USD/oz)</div><div class="v" id="spot">–</div><div class="chg" id="chgSpot"></div></div>
+    <div class="card"><div class="k">Gold Spot (USD/oz) · เทียบปิดแท่งก่อน</div><div class="v" id="spot">–</div><div class="chg" id="chgSpot"></div></div>
     <div class="card"><div class="k">USD/THB</div><div class="v" id="fx">–</div></div>
     <div class="card"><div class="k">ต้นทุนทฤษฎี (ยังไม่บวกพรีเมียม)</div><div class="v" id="raw">–</div></div>
   </div>
 
   <div class="card mt">
     <div class="row">
-      <h2>กราฟ + Volume Profile</h2>
+      <h2>กราฟแท่งเทียน + Volume Profile</h2>
       <div class="tabs" id="tf">
-        <button data-tf="1d" class="on">1 วัน</button><button data-tf="3d">3 วัน</button><button data-tf="1w">1 สัปดาห์</button>
+        <button data-tf="1d" class="on">1D</button><button data-tf="3d">3D</button><button data-tf="1w">1W</button>
       </div>
     </div>
     <div class="row mt">
@@ -96,7 +96,7 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
   </div>
 
   <div class="card mt">
-    <h2>แนวรับ – แนวต้าน (<span id="tfName">1 วัน</span>)</h2>
+    <h2>แนวรับ – แนวต้าน (<span id="tfName">แท่ง 1 วัน</span>)</h2>
     <table class="mt"><thead><tr><th>ระดับ</th><th>Spot USD/oz</th><th>ทองแท่งขายออก ฿</th><th>ห่าง</th></tr></thead><tbody id="lv"></tbody></table>
     <p class="note">หาจุดที่มีวอลุ่มหนาแน่น (HVN) ใน Volume Profile ถ้าอยู่เหนือราคาปัจจุบันนับเป็นแนวต้าน ถ้าอยู่ใต้ราคาปัจจุบันนับเป็นแนวรับ ส่วน VAH/VAL คือขอบบนและขอบล่างของ Value Area</p>
   </div>
@@ -139,7 +139,7 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
 {
 const $=id=>document.getElementById(id);
 const G_BAHT=15.244,G_ORN=15.16,G_OZ=31.1035,PUR=0.965,K=G_BAHT/G_OZ*PUR;
-const TF={'1d':{iv:'5m',n:288,name:'1 วัน'},'3d':{iv:'15m',n:288,name:'3 วัน'},'1w':{iv:'30m',n:336,name:'1 สัปดาห์'}};
+const TF={'1d':{iv:'1d',n:180,name:'แท่ง 1 วัน'},'3d':{iv:'3d',n:120,name:'แท่ง 3 วัน'},'1w':{iv:'1w',n:156,name:'แท่ง 1 สัปดาห์'}};
 const st={spot:null,fx:null,fxAt:0,first:null,tf:'1d',u:'thb',kl:[],vp:null,timer:null,klAt:0};
 const keys=['prem','spread','labor','ornCut','iv','rnd'];
 try{const s=JSON.parse(localStorage.getItem('goldth2')||'{}');keys.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(s.tf)st.tf=s.tf;if(s.u)st.u=s.u}catch(e){}
@@ -164,7 +164,7 @@ function render(){
     $('barSell').textContent=fmt(p.barSell)+' ฿';$('barBuy').textContent=fmt(p.barBuy)+' ฿';
     $('ornSell').textContent=fmt(p.ornSell)+' ฿';$('ornBuy').textContent=fmt(p.ornBuy)+' ฿';
     $('spot').textContent=fmt(p.spot,2);$('fx').textContent=fmt(p.fx,3);$('raw').textContent=fmt(p.raw)+' ฿';
-    const o=st.kl.length?st.kl[0].o*ratio():null;
+    const o=st.kl.length>1?st.kl[st.kl.length-2].c*ratio():null;
     chg($('chgSpot'),p.spot,o,2);chg($('chgSell'),p.barSell,o!=null?toThb(o):null,0);
     calc(p);
   }
@@ -181,7 +181,7 @@ function calc(p=prices()){
 /* ---------- Volume Profile ---------- */
 function buildVP(kl){
   if(kl.length<10)return null;
-  const lo=Math.min(...kl.map(c=>c.l)),hi=Math.max(...kl.map(c=>c.h)),N=50,step=(hi-lo)/N||1;
+  const lo=Math.min(...kl.map(c=>c.l)),hi=Math.max(...kl.map(c=>c.h)),N=60,step=(hi-lo)/N||1;
   const bins=new Array(N).fill(0);
   for(const c of kl){
     const a=Math.max(0,Math.floor((c.l-lo)/step)),b=Math.min(N-1,Math.floor((c.h-lo)/step));
@@ -229,35 +229,37 @@ function draw(){
   if(kl.length<2||!vp){ctx.fillStyle=mut;ctx.textAlign='center';if(st.klFail){ctx.fillText('ไม่มีอินเทอร์เน็ต — ถ้าเปิดในแอป Claude',W/2,H/2-10);ctx.fillText('ให้เปิดผ่าน Safari / Chrome แทน',W/2,H/2+10)}else ctx.fillText('กำลังโหลดกราฟ…',W/2,H/2);return}
   const r=ratio(),conv=v=>st.u==='usd'?v*r:(toThb(v*r)??v*r);
   const small=W<520,Lp=small?50:66,VPW=Math.round(W*(small?.26:.22)),Rp=8,T=10,B=24,px1=W-Rp-VPW-6;
-  const pts=kl.map(c=>({t:c.t,v:c.c}));const live=curSpot();if(live)pts.push({t:Date.now(),v:live/r});
-  let mn=vp.lo,mx=vp.hi;for(const p of pts){mn=Math.min(mn,p.v);mx=Math.max(mx,p.v)}
+  const cs2=kl.map(c=>({...c}));const live=curSpot();
+  if(live){const lc=cs2[cs2.length-1],v=live/r;lc.c=v;lc.h=Math.max(lc.h,v);lc.l=Math.min(lc.l,v)}
+  let mn=vp.lo,mx=vp.hi;for(const c of cs2){mn=Math.min(mn,c.l);mx=Math.max(mx,c.h)}
   const pad=(mx-mn)*.04;mn-=pad;mx+=pad;
-  const Y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn)),t0=pts[0].t,t1=pts[pts.length-1].t,X=t=>Lp+(px1-Lp)*(t-t0)/((t1-t0)||1);
+  const nC=cs2.length,cw=(px1-Lp)/nC,Y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn)),Xi=i=>Lp+cw*(i+.5);
   ctx.strokeStyle=line;ctx.fillStyle=mut;ctx.lineWidth=1;ctx.textAlign='right';ctx.textBaseline='middle';
   const alt=v=>st.u==='usd'?toThb(v*r):v*r;
   for(let i=0;i<=5;i++){const v=mn+(mx-mn)*i/5,y=Y(v);ctx.beginPath();ctx.moveTo(Lp,y);ctx.lineTo(W-Rp,y);ctx.stroke();ctx.fillStyle=mut;ctx.textAlign='right';ctx.fillText((st.u==='usd'?'$':'฿')+fmt(conv(v)),Lp-6,y);
     if(i>0&&i<5){const a=alt(v);if(a!=null){ctx.textAlign='left';ctx.fillStyle=mut;ctx.fillText((st.u==='usd'?'฿':'$')+fmt(a),W-Rp-VPW+2,y-8)}}}
   ctx.textAlign='center';ctx.textBaseline='top';const nT=small?2:4;
-  for(let i=0;i<=nT;i++){const t=t0+(t1-t0)*i/nT,d=new Date(t);const lab=st.tf==='1d'?d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+(st.tf==='3d'&&!small?' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'');ctx.fillText(lab,Math.min(Math.max(X(t),Lp+24),px1-24),H-B+6)}
+  for(let i=0;i<=nT;i++){const ci=Math.round((nC-1)*i/nT),d=new Date(cs2[ci].t);const lab=d.toLocaleDateString('th-TH',st.tf==='1d'?{day:'numeric',month:'short'}:{month:'short',year:'2-digit'});ctx.fillText(lab,Math.min(Math.max(Xi(ci),Lp+24),px1-24),H-B+6)}
   // volume profile bars
   const bh=(H-T-B)*vp.step/(mx-mn);
   vp.bins.forEach((v,i)=>{const y=Y(vp.lo+(i+1)*vp.step),w=VPW*v/vp.max;
     ctx.fillStyle=i===vp.pocI?'rgba(201,151,28,.95)':(i>=vp.vaL&&i<=vp.vaH?'rgba(201,151,28,.45)':'rgba(140,140,150,.3)');
     ctx.fillRect(W-Rp-w,y,w,Math.max(1,bh-1))});
-  // price area + line
-  const gr=ctx.createLinearGradient(0,T,0,H-B);gr.addColorStop(0,'rgba(201,151,28,.28)');gr.addColorStop(1,'rgba(201,151,28,0)');
-  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p.t),Y(p.v)):ctx.moveTo(X(p.t),Y(p.v)));ctx.lineTo(X(t1),H-B);ctx.lineTo(X(t0),H-B);ctx.closePath();ctx.fillStyle=gr;ctx.fill();
-  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p.t),Y(p.v)):ctx.moveTo(X(p.t),Y(p.v)));ctx.strokeStyle='#c9971c';ctx.lineWidth=2;ctx.stroke();
+  // candles
+  const bw=Math.max(1,cw*.65);
+  cs2.forEach((c,i)=>{const x=Xi(i),upC=c.c>=c.o,colr=upC?'#1a8f4e':'#d0392b';ctx.strokeStyle=colr;ctx.fillStyle=colr;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x,Y(c.h));ctx.lineTo(x,Y(c.l));ctx.stroke();
+    const y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));ctx.fillRect(x-bw/2,y1,bw,Math.max(1,y2-y1))});
   // levels
   ctx.textAlign='left';ctx.textBaseline='bottom';ctx.font='600 11px "IBM Plex Sans Thai",sans-serif';
   const col={tR:'#d0392b',tS:'#1a8f4e',tP:'#c9971c',tN:'#3b6fd1'};let lastY=-99;
   for(const l of levels().filter(l=>l.c!=='tN').sort((a,b)=>b.p-a.p)){
     const y=Y(l.p/r);ctx.strokeStyle=col[l.c];ctx.lineWidth=1.2;ctx.setLineDash(l.c==='tP'?[]:[5,4]);
-    ctx.beginPath();ctx.moveTo(Lp,y);ctx.lineTo(px1,y);ctx.stroke();ctx.setLineDash([]);
+    ctx.globalAlpha=.8;ctx.beginPath();ctx.moveTo(Lp,y);ctx.lineTo(px1,y);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
     if(y-lastY>15){const th=toThb(l.p),tx=l.n+'  $'+fmt(l.p,small?0:1)+(th!=null?'  ฿'+fmt(th):''),tw=ctx.measureText(tx).width;ctx.fillStyle=bg;ctx.globalAlpha=.85;ctx.fillRect(Lp+2,y-15,tw+6,14);ctx.globalAlpha=1;ctx.fillStyle=col[l.c];ctx.fillText(tx,Lp+5,y-2);lastY=y}
   }
-  const lp=pts[pts.length-1];ctx.fillStyle='#c9971c';ctx.beginPath();ctx.arc(X(lp.t),Y(lp.v),4,0,7);ctx.fill();
-  $('vpInfo').textContent=TF[st.tf].name+' · แท่ง '+TF[st.tf].iv+' · '+kl.length+' แท่ง';
+  const lc=cs2[nC-1],ly=Y(lc.c);ctx.strokeStyle='#c9971c';ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(Lp,ly);ctx.lineTo(W-Rp,ly);ctx.stroke();ctx.setLineDash([]);
+  $('vpInfo').textContent=TF[st.tf].name+' · '+kl.length+' แท่งล่าสุด';
 }
 
 /* ---------- Data ---------- */
