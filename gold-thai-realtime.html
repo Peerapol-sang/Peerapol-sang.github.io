@@ -57,6 +57,9 @@ td{padding:7px 0;border-bottom:1px solid var(--line);text-align:right;font-varia
 body.home .wrap>*:not(.brand):not(#asset):not(h1):not(.sub):not(#home):not(.err){display:none!important}body:not(.home) #home{display:none}
 .brand{display:flex;align-items:center;gap:10px;margin:0 0 14px}.bn{font-size:20px;font-weight:700;line-height:1.1;letter-spacing:.2px}.bs{font-size:13px;color:var(--mut)}
 .credit{text-align:center;font-size:13px;color:var(--mut);margin-top:20px}
+.rc{border-top:1px solid var(--line);padding:10px 0}.rc summary{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:8px;align-items:center;cursor:pointer;list-style:none;min-height:44px}.rc summary::-webkit-details-marker{display:none}
+.rc summary:after{content:'▾';color:var(--mut)}.rc[open] summary:after{content:'▴'}.rc .rt1{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.rc .sub2{font-size:13px}
+.rch{width:100%;height:120px;display:block;margin:8px 0}.nx{margin-top:8px;padding:10px;border-radius:10px;background:light-dark(#fbf4e0,#241e0f);font-size:14px}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
 .hc{cursor:pointer;display:flex;flex-direction:column;gap:6px}.hc:hover{border-color:var(--gold)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:12px;padding:3px 9px;border-radius:999px;color:#fff;white-space:nowrap}
@@ -99,15 +102,8 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
     <div id="fxBox" style="display:none" class="mt">
       <div class="tabs" id="fxSym"><button data-s="DXY" class="on">DXY</button><button data-s="EURUSD">EUR/USD</button><button data-s="USDJPY">USD/JPY</button><button data-s="GBPUSD">GBP/USD</button><button data-s="USDCNY">USD/CNY</button><button data-s="USDTHB">USD/THB</button></div>
       <h2 class="mt" style="font-size:16px">ดอกเบี้ยนโยบาย (ข้อมูล ณ 29 พ.ย. 2026)</h2>
-      <table class="mt rt"><thead><tr><th>ประเทศ</th><th>อัตรา</th><th>ครั้งล่าสุด (2026)</th></tr></thead><tbody>
-        <tr><td>🇺🇸 สหรัฐฯ (Fed)</td><td>3.75–4.00%</td><td class="up">▲ ขึ้น 16 ก.ย. · คง 28 ต.ค.</td></tr>
-        <tr><td>🇪🇺 ยูโรโซน (ECB เงินฝาก)</td><td>2.50%</td><td class="up">▲ ขึ้น 16 ก.ย. · คง 29 ต.ค.</td></tr>
-        <tr><td>🇯🇵 ญี่ปุ่น (BoJ)</td><td>1.25%</td><td class="up">▲ ขึ้น 18 ก.ย. · คง 30 ต.ค.</td></tr>
-        <tr><td>🇬🇧 อังกฤษ (BoE)</td><td>4.00%</td><td class="up">▲ ขึ้น 5 พ.ย.</td></tr>
-        <tr><td>🇨🇳 จีน (LPR 1 ปี)</td><td>3.00%</td><td>คงที่ 17 เดือน (ถึง ต.ค.)</td></tr>
-        <tr><td>🇹🇭 ไทย (กนง.)</td><td>1.00%</td><td class="dn">▼ ลด 25 ก.พ. · คง 28 ต.ค.</td></tr>
-      </tbody></table>
-      <p class="note">ตารางดอกเบี้ยเป็นข้อมูลที่ใส่ไว้ในหน้า ไม่ได้อัปเดตเอง ถ้ามีการประชุมใหม่ ให้บอก Claude ให้อัปเดต · ส่วนกราฟค่าเงินอัปเดตอัตโนมัติวันละครั้ง</p>
+      <div id="rateList" class="mt"></div>
+      <p class="note">แตะแต่ละประเทศเพื่อดูผลประชุม 12 ครั้งล่าสุดและคาดการณ์รอบหน้า · คาดการณ์มาจากการประเมินของตลาด (เช่น CME FedWatch) และโพลนักเศรษฐศาสตร์ ไม่ใช่ผลจริง · ตารางดอกเบี้ยเป็นข้อมูลที่ใส่ไว้ในหน้า ไม่ได้อัปเดตเอง ถ้ามีการประชุมใหม่ ให้บอก Claude ให้อัปเดต · ส่วนกราฟค่าเงินอัปเดตอัตโนมัติวันละครั้ง</p>
     </div>
     <details id="tdBox" style="display:none" class="mt"><summary class="k" style="cursor:pointer;min-height:32px">ตั้งค่า API key (Massive / Twelve Data)</summary>
       <p class="note"><b>ดัชนี NDX ตัวจริง:</b> ใช้ API key ฟรีจาก <a href="https://massive.com/dashboard/signup" target="_blank" rel="noopener">massive.com</a> (เดิมชื่อ Polygon สมัครด้วยอีเมล แล้วคัดลอก API key มาวาง) ได้ราคาปิดรายวันย้อนหลังถึง ก.พ. 2023</p>
@@ -439,7 +435,40 @@ async function aiPage(){
   out.textContent='กำลังรวบรวมข้อมูล 1D / 1W / 1M…';
   await askClaude(await pagePrompt(),out,btn);
 }
-const RATES={'สหรัฐฯ Fed':'3.75–4.00%','ยูโรโซน ECB (deposit)':'2.50%','ญี่ปุ่น BoJ':'1.25%','อังกฤษ BoE':'4.00%','จีน LPR 1 ปี':'3.00%','ไทย กนง.':'1.00%','ข้อมูล ณ':'29 พ.ย. 2026'};
+const RH=[
+ {f:'🇺🇸',n:'สหรัฐฯ (Fed)',k:'us',h:[['2025-06-18','4.25–4.50',4.5,0],['2025-07-30','4.25–4.50',4.5,0],['2025-09-17','4.00–4.25',4.25,-1],['2025-10-29','3.75–4.00',4,-1],['2025-12-10','3.50–3.75',3.75,-1],['2026-01-28','3.50–3.75',3.75,0],['2026-03-18','3.50–3.75',3.75,0],['2026-04-29','3.50–3.75',3.75,0],['2026-06-17','3.50–3.75',3.75,0],['2026-07-29','3.50–3.75',3.75,0],['2026-09-16','3.75–4.00',4,1],['2026-10-28','3.75–4.00',4,0]],
+  nx:{d:'9 ธ.ค. 2026',e:'คาดขึ้น 0.25% → 4.00–4.25%',dir:1,src:'CME FedWatch ให้โอกาสขึ้นเกือบ 99% (10 พ.ย.) · Kalshi 91%'}},
+ {f:'🇪🇺',n:'ยูโรโซน (ECB เงินฝาก)',k:'ecb',h:[['2025-06-05','2.00',2,-1],['2025-07-24','2.00',2,0],['2025-09-11','2.00',2,0],['2025-10-30','2.00',2,0],['2025-12-18','2.00',2,0],['2026-02-05','2.00',2,0],['2026-03-19','2.00',2,0],['2026-04-30','2.00',2,0],['2026-06-11','2.25',2.25,1],['2026-07-23','2.25',2.25,0],['2026-09-10','2.50',2.5,1],['2026-10-29','2.50',2.5,0]],
+  nx:{d:'17 ธ.ค. 2026',e:'คาดขึ้น 0.25% → 2.75%',dir:1,src:'แหล่งข่าว Reuters: เจ้าหน้าที่ ECB เห็นพ้องขึ้นดอกเบี้ย เว้นแต่ราคาพลังงานลดลงแรง'}},
+ {f:'🇯🇵',n:'ญี่ปุ่น (BoJ)',k:'boj',h:[['2025-06-17','0.50',0.5,0],['2025-07-31','0.50',0.5,0],['2025-09-19','0.50',0.5,0],['2025-10-30','0.50',0.5,0],['2025-12-19','0.75',0.75,1],['2026-01-23','0.75',0.75,0],['2026-03-19','0.75',0.75,0],['2026-04-28','0.75',0.75,0],['2026-06-16','1.00',1,1],['2026-07-31','1.00',1,0],['2026-09-18','1.25',1.25,1],['2026-10-30','1.25',1.25,0]],
+  nx:{d:'17–18 ธ.ค. 2026',e:'คาดขึ้น 0.25% → 1.50%',dir:1,src:'โพล Reuters: นักเศรษฐศาสตร์ 86% คาดขึ้น'}},
+ {f:'🇬🇧',n:'อังกฤษ (BoE)',k:'boe',h:[['2025-06-19','4.25',4.25,0],['2025-08-07','4.00',4,-1],['2025-09-18','4.00',4,0],['2025-11-06','4.00',4,0],['2025-12-18','3.75',3.75,-1],['2026-02-05','3.75',3.75,0],['2026-03-19','3.75',3.75,0],['2026-04-30','3.75',3.75,0],['2026-06-18','3.75',3.75,0],['2026-07-30','3.75',3.75,0],['2026-09-17','3.75',3.75,0],['2026-11-05','4.00',4,1]],
+  nx:{d:'17 ธ.ค. 2026',e:'ลุ้นขึ้น 0.25% → 4.25% (ราว 50:50)',dir:0,src:'หลังประชุม 5 พ.ย. ตลาดให้โอกาสขึ้นอีกครั้งราว 50%'}},
+ {f:'🇨🇳',n:'จีน (LPR 1 ปี)',k:'cn',h:['2025-11','2025-12','2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10'].map(m=>[m+'-20','3.00',3,0]),
+  nx:{d:'ประกาศทุกวันที่ 20 ของเดือน',e:'คาดคงที่ 3.00%',dir:0,src:'โพล Reuters รอบ ต.ค. ทุกรายคาดคงที่ · คงที่ 17 เดือนติด · ยังไม่ได้ใส่ผลเดือน พ.ย.'}},
+ {f:'🇹🇭',n:'ไทย (กนง.)',k:'th',h:[['2024-12-18','2.25',2.25,0],['2025-02-26','2.00',2,-1],['2025-04-30','1.75',1.75,-1],['2025-06-25','1.75',1.75,0],['2025-08-13','1.50',1.5,-1],['2025-10-08','1.50',1.5,0],['2025-12-17','1.25',1.25,-1],['2026-02-25','1.00',1,-1],['2026-04-29','1.00',1,0],['2026-06-24','1.00',1,0],['2026-08-26','1.00',1,0],['2026-10-28','1.00',1,0]],
+  nx:{d:'ธ.ค. 2026 (รอประกาศวัน)',e:'คาดคงที่ 1.00%',dir:0,src:'วิจัยกรุงศรีคาด กนง. คง 1.00% ตลอดปี 2026'}}];
+const RATES=Object.fromEntries(RH.map(r=>{const l=r.h[r.h.length-1];return[r.n,{ล่าสุด:l[1]+'%',รอบหน้า:r.nx.d,คาดการณ์:r.nx.e,ประวัติ12ครั้ง:r.h.map(x=>x[0].slice(0,7)+' '+x[1]+(x[3]>0?' ขึ้น':x[3]<0?' ลด':' คง')).join(', ')}]}));RATES['ข้อมูล ณ']='29 พ.ย. 2026';
+const THM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const mlab=d=>{const[y,m]=d.split('-');return THM[+m-1]+' '+String(+y+543).slice(2)};
+function rateChart(r){
+  const W=320,H=120,L=34,Rr=8,T=12,B=22,v=r.h.map(x=>x[2]),mn=Math.min(...v)-0.25,mx=Math.max(...v)+0.25,n=r.h.length;
+  const X=i=>L+(W-L-Rr)*i/(n-1),Y=x=>T+(H-T-B)*(1-(x-mn)/(mx-mn));
+  let path='',pts='';r.h.forEach((x,i)=>{path+=(i?`H${X(i).toFixed(1)}V${Y(x[2]).toFixed(1)}`:`M${X(0).toFixed(1)} ${Y(x[2]).toFixed(1)}`);
+    pts+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(x[2]).toFixed(1)}" r="3.5" fill="${x[3]>0?'#1a8f4e':x[3]<0?'#d0392b':'#8a8f98'}"/>`});
+  const ticks=[mn+0.25,mx-0.25].map(t=>`<text x="${L-4}" y="${Y(t)+4}" text-anchor="end" font-size="10" fill="currentColor" opacity=".6">${t.toFixed(2)}</text>`).join('');
+  const xl=[0,Math.floor(n/2),n-1].map(i=>`<text x="${X(i)}" y="${H-6}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}" font-size="10" fill="currentColor" opacity=".6">${mlab(r.h[i][0])}</text>`).join('');
+  return `<svg class="rch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="ดอกเบี้ย 12 ครั้งล่าสุด"><path d="${path}" fill="none" stroke="#c9971c" stroke-width="2"/>${pts}${ticks}${xl}</svg>`;
+}
+function renderRates(){
+  $('rateList').innerHTML=RH.map(r=>{const l=r.h[r.h.length-1],lc=[...r.h].reverse().find(x=>x[3]!==0),nx=r.nx;
+    return `<details class="rc"><summary><span>${r.f} ${r.n}<br><span class="k sub2">${lc?(lc[3]>0?'<span class="up">▲ ขึ้น</span>':'<span class="dn">▼ ลด</span>')+' ล่าสุด '+mlab(lc[0]):'คงที่ทั้ง 12 ครั้ง'} · รอบหน้า: <b class="${nx.dir>0?'up':nx.dir<0?'dn':''}">${nx.e.split(' ')[0]}</b></span></span><span class="rt1">${l[1]}%</span></summary>
+      ${rateChart(r)}
+      <table><thead><tr><th>ประชุม</th><th>อัตรา</th><th>ผล</th></tr></thead><tbody>${[...r.h].reverse().map(x=>`<tr><td>${mlab(x[0])}</td><td>${x[1]}%</td><td class="${x[3]>0?'up':x[3]<0?'dn':''}">${x[3]>0?'▲ ขึ้น':x[3]<0?'▼ ลด':'คง'}</td></tr>`).join('')}</tbody></table>
+      <div class="nx"><b>รอบหน้า: ${nx.d}</b><br>${nx.e}<br><span class="k">${nx.src}</span></div></details>`}).join('');
+}
+renderRates();
+
 
 /* ---------- Home ---------- */
 const HOME=[{a:'gold',n:'ทองคำ'},{a:'ndx',n:'Nasdaq-100'},{a:'btc',n:'Bitcoin'},{a:'fng',n:'Fear & Greed'},{a:'fx',s:'DXY',n:'DXY ดัชนีดอลลาร์'},{a:'fx',s:'USDTHB',n:'USD/THB'}];
@@ -476,7 +505,7 @@ function renderHome(){
     else if(ds>=2&&gs<=-2)notes.push('ดอลลาร์แข็งค่าและทองอ่อนตัว เป็นแรงกดดันต่อราคาทอง');}
   if(fg&&fg['1d'])notes.push(`Fear & Greed (คริปโต) อยู่ที่ ${fmt(fg['1d'].last,0)} = ${fngTxt(fg['1d'].last)}`);
   if(th&&th['1w'])notes.push(`เงินบาท: USD/THB กรอบสัปดาห์เป็น${th['1w'].label} (${th['1w'].sc>0?'บาทมีแนวโน้มอ่อนค่า':th['1w'].sc<0?'บาทมีแนวโน้มแข็งค่า':'ทรงตัว'})`);
-  notes.push('ดอกเบี้ยนโยบาย: สหรัฐฯ 3.75–4.00% · ยูโรโซน 2.50% · ญี่ปุ่น 1.25% · อังกฤษ 4.00% · จีน 3.00% · ไทย 1.00% (ณ 29 พ.ย. 2026)');
+  notes.push('ดอกเบี้ยนโยบาย (ณ 29 พ.ย. 2026): '+RH.map(r=>r.n.split(' ')[0]+' '+r.h[r.h.length-1][1]+'% → รอบหน้า'+r.nx.e.replace(/^คาด/,' คาด')).join(' · '));
   $('hText').textContent=(txt.length?txt.join('\n')+'\n\n':'')+notes.join('\n')+'\n\nแนวโน้มคิดจาก EMA50/EMA200, RSI, MACD และ divergence เป็นการวิเคราะห์ทางเทคนิคอัตโนมัติ ไม่ใช่คำแนะนำการลงทุน';
 }
 $('hCards').addEventListener('click',e=>{const c=e.target.closest('[data-go]');if(!c)return;const id=c.dataset.go;if(id.startsWith('fx')){st.fxSym=id.slice(2)}switchAsset(id.startsWith('fx')?'fx':id)});
