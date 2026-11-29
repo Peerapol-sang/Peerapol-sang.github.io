@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1216">
-<title>ราคาทองไทย Realtime</title>
+<title>ทอง · Nasdaq · BTC · Fear&amp;Greed</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -53,16 +53,61 @@ th{font-size:12px;color:var(--mut);font-weight:500;text-align:right;padding:4px 
 td{padding:7px 0;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td:first-child{text-align:left}
 .tag{display:inline-block;min-width:44px;padding:1px 8px;border-radius:6px;font-size:13px;font-weight:600;text-align:center;color:#fff}
 .tR{background:var(--dn)}.tS{background:var(--up)}.tP{background:var(--gold);color:#1b1404}.tN{background:#3b6fd1}
+body.home .wrap>*:not(#asset):not(h1):not(.sub):not(#home):not(.err){display:none!important}body:not(.home) #home{display:none}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.hc{cursor:pointer;display:flex;flex-direction:column;gap:6px}.hc:hover{border-color:var(--gold)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:12px;padding:3px 9px;border-radius:999px;color:#fff;white-space:nowrap}
+.an{white-space:pre-line;font-size:15px;line-height:1.75}.aiOut:empty{display:none}.aiOut{margin-top:10px;padding:12px;border-radius:10px;background:light-dark(#f3efff,#1f1a30);border-left:3px solid #8b5cf6}
+.aiB{border-color:#8b5cf6;color:light-dark(#5b3cc4,#c4b5fd)}
+body.xa .g-only{display:none!important}body:not(.xa) .x-only{display:none!important}
+.rt td{white-space:normal;vertical-align:top}.rt td:nth-child(2){white-space:nowrap;font-weight:600;padding-inline:8px}.rt td:last-child{font-size:13px}
 tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
 @media(max-width:640px){.board,.grid2{grid-template-columns:minmax(0,1fr)}.mini{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fig{height:580px}table{font-size:14px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>ราคาทองคำไทย จากราคาทองโลก</h1>
+  <div class="tabs" id="asset" style="margin-bottom:12px"><button data-a="home">สรุป</button><button data-a="gold" class="on">ทองคำ</button><button data-a="ndx">Nasdaq</button><button data-a="btc">Bitcoin</button><button data-a="fng">Fear &amp; Greed</button><button data-a="fx">ดอกเบี้ย &amp; ค่าเงิน</button></div>
+  <h1 id="ttl">ราคาทองคำไทย จากราคาทองโลก</h1>
   <p class="sub"><span class="dot" id="dot"></span><span id="status">กำลังเชื่อมต่อ…</span><span id="upd"></span></p>
+  <section id="home">
+    <div class="hgrid" id="hCards"><div class="card k">กำลังโหลดข้อมูลทุกตลาด…</div></div>
+    <div class="card mt">
+      <h2>ภาพรวมตลาด <span class="k" style="font-weight:400">· วิเคราะห์อัตโนมัติจากตัวชี้วัด</span></h2>
+      <div id="hText" class="an mt">–</div>
+      <div class="aiBox mt"><button id="aiHome" class="aiB">✦ ให้ Claude AI วิเคราะห์ภาพรวม</button><div id="aiHomeOut" class="an aiOut"></div></div>
+    </div>
+    <details class="card mt" id="aiSet"><summary class="k" style="cursor:pointer;min-height:32px">ตั้งค่า Claude AI (API key)</summary>
+      <p class="note">ปุ่ม "ให้ Claude AI วิเคราะห์" ส่งตัวเลขตัวชี้วัดไปให้ Claude ผ่าน Anthropic API ต้องใช้ API key ของคุณเองจาก <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (มีค่าใช้จ่ายตามการใช้งานของ Anthropic) key จะเก็บไว้ในเบราว์เซอร์นี้เครื่องเดียว ไม่ถูกส่งไปที่อื่นนอกจาก Anthropic · ส่วน "วิเคราะห์อัตโนมัติ" ใช้ได้ฟรีโดยไม่ต้องมี key</p>
+      <div class="inl" style="grid-template-columns:minmax(0,1fr) 150px"><div><label for="anKey">Anthropic API key</label><input id="anKey" placeholder="sk-ant-..." autocomplete="off"></div>
+      <div><label for="anModel">โมเดล</label><select id="anModel"><option value="claude-sonnet-5-5">Sonnet 5.5</option><option value="claude-haiku-5-5">Haiku 5.5 (ถูกกว่า)</option><option value="claude-opus-5-5">Opus 5.5 (ละเอียดสุด)</option></select></div></div>
+    </details>
+  </section>
 
-  <div class="board">
+  <div class="card x-only" id="ox">
+    <div class="k" id="oxName">–</div>
+    <div class="row"><div class="v g" id="oxPrice">–</div><div class="chg" id="oxChg"></div></div>
+    <div class="k" id="oxSub"></div>
+    <div id="fxBox" style="display:none" class="mt">
+      <div class="tabs" id="fxSym"><button data-s="DXY" class="on">DXY</button><button data-s="EURUSD">EUR/USD</button><button data-s="USDJPY">USD/JPY</button><button data-s="GBPUSD">GBP/USD</button><button data-s="USDCNY">USD/CNY</button><button data-s="USDTHB">USD/THB</button></div>
+      <h2 class="mt" style="font-size:16px">ดอกเบี้ยนโยบาย (ข้อมูล ณ 29 พ.ย. 2026)</h2>
+      <table class="mt rt"><thead><tr><th>ประเทศ</th><th>อัตรา</th><th>ครั้งล่าสุด (2026)</th></tr></thead><tbody>
+        <tr><td>🇺🇸 สหรัฐฯ (Fed)</td><td>3.75–4.00%</td><td class="up">▲ ขึ้น 16 ก.ย. · คง 28 ต.ค.</td></tr>
+        <tr><td>🇪🇺 ยูโรโซน (ECB เงินฝาก)</td><td>2.50%</td><td class="up">▲ ขึ้น 16 ก.ย. · คง 29 ต.ค.</td></tr>
+        <tr><td>🇯🇵 ญี่ปุ่น (BoJ)</td><td>1.25%</td><td class="up">▲ ขึ้น 18 ก.ย. · คง 30 ต.ค.</td></tr>
+        <tr><td>🇬🇧 อังกฤษ (BoE)</td><td>4.00%</td><td class="up">▲ ขึ้น 5 พ.ย.</td></tr>
+        <tr><td>🇨🇳 จีน (LPR 1 ปี)</td><td>3.00%</td><td>คงที่ 17 เดือน (ถึง ต.ค.)</td></tr>
+        <tr><td>🇹🇭 ไทย (กนง.)</td><td>1.00%</td><td class="dn">▼ ลด 25 ก.พ. · คง 28 ต.ค.</td></tr>
+      </tbody></table>
+      <p class="note">ตารางดอกเบี้ยเป็นข้อมูลที่ใส่ไว้ในหน้า ไม่ได้อัปเดตเอง ถ้ามีการประชุมใหม่ ให้บอก Claude ให้อัปเดต · ส่วนกราฟค่าเงินอัปเดตอัตโนมัติวันละครั้ง</p>
+    </div>
+    <details id="tdBox" style="display:none" class="mt"><summary class="k" style="cursor:pointer;min-height:32px">ตั้งค่า API key (Twelve Data)</summary>
+      <p class="note">Nasdaq ต้องใช้ API key ฟรีจาก <a href="https://twelvedata.com/register" target="_blank" rel="noopener">twelvedata.com</a> (สมัครด้วยอีเมล แล้วคัดลอก API key จากหน้า Dashboard มาวาง) ค่าเริ่มต้นใช้ QQQ ซึ่งเป็นกองทุนที่วิ่งตามดัชนี Nasdaq-100</p>
+      <div class="inl" style="grid-template-columns:minmax(0,1fr) 110px"><div><label for="tdKey">API key</label><input id="tdKey" placeholder="วาง API key ที่นี่" autocomplete="off"></div><div><label for="tdSym">สัญลักษณ์</label><input id="tdSym" value="QQQ"></div></div>
+      <button id="tdGo" class="mt">โหลดข้อมูล</button>
+    </details>
+  </div>
+  <div class="board g-only">
     <div class="card">
       <div class="k">ทองคำแท่ง 96.5% — ขายออก (ต่อบาท)</div>
       <div class="row"><div class="v g" id="barSell">–</div><div class="chg" id="chgSell"></div></div>
@@ -74,7 +119,7 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
       <div class="k">รับซื้อ <b id="ornBuy">–</b></div>
     </div>
   </div>
-  <div class="mini">
+  <div class="mini g-only">
     <div class="card"><div class="k">Gold Spot (USD/oz) · เทียบปิดแท่งก่อน</div><div class="v" id="spot">–</div><div class="chg" id="chgSpot"></div></div>
     <div class="card"><div class="k">USD/THB</div><div class="v" id="fx">–</div></div>
     <div class="card"><div class="k">ต้นทุนทฤษฎี (ยังไม่บวกพรีเมียม)</div><div class="v" id="raw">–</div></div>
@@ -82,30 +127,37 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
 
   <div class="card mt">
     <div class="row">
-      <h2>กราฟแท่งเทียน + Volume Profile + RSI/MACD</h2>
+      <h2 id="chTitle">กราฟแท่งเทียน + Volume Profile + RSI/MACD</h2>
       <div class="tabs" id="tf">
         <button data-tf="4h">4H</button><button data-tf="1d" class="on">1D</button><button data-tf="3d">3D</button><button data-tf="1w">1W</button><button data-tf="1M">1M</button>
       </div>
     </div>
     <div class="row mt">
-      <div class="tabs" id="unitT"><button data-u="thb" class="on">฿/บาททองคำ</button><button data-u="usd">USD/oz</button></div><div class="tabs"><button id="logB">Log scale</button></div>
+      <div class="tabs g-only" id="unitT"><button data-u="thb" class="on">฿/บาททองคำ</button><button data-u="usd">USD/oz</button></div><div class="tabs"><button id="logB">Log scale</button></div>
       <span class="k" id="vpInfo"></span>
     </div>
     <div class="row mt zoom"><div class="tabs"><button id="zOut" aria-label="ซูมออก">－ ซูมออก</button><button id="zIn" aria-label="ซูมเข้า">＋ ซูมเข้า</button><button id="zR">ล่าสุด</button></div><span class="k"><b id="zn">–</b> แท่ง · ถ่างสองนิ้วเพื่อซูม · ลากซ้าย-ขวาเพื่อเลื่อน</span></div>
     <div class="fig"><canvas id="cv" style="touch-action:pan-y"></canvas></div><i id="cMut" style="color:var(--mut)"></i><i id="cLine" style="color:var(--line)"></i><i id="cBg" style="color:var(--card)"></i>
-    <p class="note"><span style="color:var(--dn)">━ แนวต้าน</span> · <span style="color:var(--up)">━ แนวรับ</span> · <span style="color:var(--gold2)">━ POC</span> (ราคาที่ซื้อขายหนาแน่นที่สุด) · แถบสีทอง = Value Area 70% · <span style="color:var(--up)">● Bullish divergence</span> · <span style="color:var(--dn)">● Bearish divergence</span></p>
+    <p class="note"><span style="color:var(--dn)">━ แนวต้าน</span> · <span style="color:var(--up)">━ แนวรับ</span> · <span class="g-only"><span style="color:var(--gold2)">━ POC</span> (ราคาที่ซื้อขายหนาแน่นที่สุด) · แถบสีทอง = Value Area 70% · </span><span style="color:var(--up)">● Bullish divergence</span> · <span style="color:var(--dn)">● Bearish divergence</span></p>
     <h2 class="mt" style="font-size:16px">สัญญาณ Divergence ล่าสุด</h2>
-    <table class="mt"><thead><tr><th>วันที่แท่ง</th><th>ประเภท</th><th>จาก</th><th>ราคา $ / ฿</th></tr></thead><tbody id="divList"></tbody></table>
-    <p class="note">Bullish = ราคาทำ Low ต่ำลง แต่ RSI/MACD ทำ Low สูงขึ้น (แรงขายอ่อนลง) · Bearish = ราคาทำ High สูงขึ้น แต่ RSI/MACD ทำ High ต่ำลง · ใช้ RSI 14 และ MACD 12,26,9 · จุดล่าสุดยืนยันหลังจบไปแล้ว 2 แท่ง<br>แท่ง 1M: ช่วง 1971–2020 ใช้ราคาเฉลี่ยรายเดือน (ไม่มีไส้เทียนและวอลุ่มจริง Volume Profile ช่วงนั้นถ่วงตามเวลา) ส่วนตั้งแต่ 2021 ใช้ข้อมูล PAXG</p>
+    <table class="mt"><thead><tr><th>วันที่แท่ง</th><th>ประเภท</th><th>จาก</th><th id="dvH">ราคา $ / ฿</th></tr></thead><tbody id="divList"></tbody></table>
+    <p class="note">Bullish = ราคาทำ Low ต่ำลง แต่ RSI/MACD ทำ Low สูงขึ้น (แรงขายอ่อนลง) · Bearish = ราคาทำ High สูงขึ้น แต่ RSI/MACD ทำ High ต่ำลง · ใช้ RSI 14 และ MACD 12,26,9 · จุดล่าสุดยืนยันหลังจบไปแล้ว 2 แท่ง<span class="g-only"><br>แท่ง 1M: ช่วง 1971–2020 ใช้ราคาเฉลี่ยรายเดือน (ไม่มีไส้เทียนและวอลุ่มจริง Volume Profile ช่วงนั้นถ่วงตามเวลา) ส่วนตั้งแต่ 2021 ใช้ข้อมูล PAXG</span><span id="srcNote"></span></p>
+  </div>
+
+  <div class="card mt" id="anCard">
+    <h2>บทวิเคราะห์ <span class="k" style="font-weight:400" id="anTf"></span></h2>
+    <div id="anText" class="an mt">–</div>
+    <div class="aiBox mt"><button id="aiPage" class="aiB">✦ ให้ Claude AI วิเคราะห์หน้านี้ (1D/1W/1M)</button><div id="aiPageOut" class="an aiOut"></div></div>
   </div>
 
   <div class="card mt">
     <h2>แนวรับ – แนวต้าน (<span id="tfName">แท่ง 1 วัน</span>)</h2>
-    <table class="mt"><thead><tr><th>ระดับ</th><th>Spot USD/oz</th><th>ทองแท่งขายออก ฿</th><th>ห่าง</th></tr></thead><tbody id="lv"></tbody></table>
-    <p class="note">หาจุดที่มีวอลุ่มหนาแน่น (HVN) ใน Volume Profile ถ้าอยู่เหนือราคาปัจจุบันนับเป็นแนวต้าน ถ้าอยู่ใต้ราคาปัจจุบันนับเป็นแนวรับ ส่วน VAH/VAL คือขอบบนและขอบล่างของ Value Area</p>
+    <table class="mt"><thead id="lvH"><tr><th>ระดับ</th><th>Spot USD/oz</th><th>ทองแท่งขายออก ฿</th><th>ห่าง</th></tr></thead><tbody id="lv"></tbody></table>
+    <p class="note x-only">หาจากจุดกลับตัว (Swing High/Low) ในช่วงแท่งที่แสดงอยู่ ระดับที่ราคากลับตัวหลายครั้งใกล้ ๆ กันจะถูกรวมเป็นเส้นเดียว ถ้าอยู่เหนือราคาปัจจุบันนับเป็นแนวต้าน ถ้าอยู่ใต้นับเป็นแนวรับ ซูมเข้าออกแล้วแนวจะเปลี่ยนตาม</p>
+    <p class="note g-only">หาจุดที่มีวอลุ่มหนาแน่น (HVN) ใน Volume Profile ถ้าอยู่เหนือราคาปัจจุบันนับเป็นแนวต้าน ถ้าอยู่ใต้ราคาปัจจุบันนับเป็นแนวรับ ส่วน VAH/VAL คือขอบบนและขอบล่างของ Value Area</p>
   </div>
 
-  <div class="grid2">
+  <div class="grid2 g-only">
     <div class="card">
       <h2>คำนวณมูลค่าทอง</h2>
       <label for="wt">น้ำหนัก</label>
@@ -134,9 +186,10 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
       </div>
     </div>
   </div>
-  <p class="note">สูตร: ราคารับซื้อทองแท่งต่อบาท = Spot × USD/THB × 15.244 ÷ 31.1035 × 0.965 + พรีเมียม → บวกส่วนต่างเป็นราคาขายออก<br>
+  <p class="note g-only">สูตร: ราคารับซื้อทองแท่งต่อบาท = Spot × USD/THB × 15.244 ÷ 31.1035 × 0.965 + พรีเมียม → บวกส่วนต่างเป็นราคาขายออก<br>
   ข้อมูล: Spot จาก gold-api.com · ค่าเงินจาก open.er-api.com (อัปเดตวันละครั้ง) · แท่งเทียนและวอลุ่มจาก PAXG/USDT บน Binance (โทเคนที่ผูกกับทองคำจริง 1 ออนซ์) ปรับสเกลให้ตรงกับ Spot<br>
   ราคาที่ได้เป็นราคาประมาณ ให้ยึดประกาศของสมาคมค้าทองคำ แนวรับแนวต้านเป็นเครื่องมือทางเทคนิค ไม่ใช่คำแนะนำการลงทุน</p>
+  <p class="note x-only">แนวรับแนวต้านและสัญญาณเป็นเครื่องมือทางเทคนิค ไม่ใช่คำแนะนำการลงทุน</p>
   <p class="err" id="err"></p>
 </div>
 <script>
@@ -144,28 +197,45 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
 const $=id=>document.getElementById(id);
 const G_BAHT=15.244,G_ORN=15.16,G_OZ=31.1035,PUR=0.965,K=G_BAHT/G_OZ*PUR;
 const TF={'4h':{iv:'4h',n:1000,def:180,name:'แท่ง 4 ชั่วโมง'},'1d':{iv:'1d',n:1000,def:180,name:'แท่ง 1 วัน'},'3d':{iv:'3d',n:700,def:120,name:'แท่ง 3 วัน'},'1w':{iv:'1w',n:400,def:156,name:'แท่ง 1 สัปดาห์'},'1M':{iv:'1M',n:150,def:335,name:'แท่ง 1 เดือน'}};
-const st={spot:null,fx:null,fxAt:0,first:null,tf:'1d',u:'thb',kl:[],vp:null,timer:null,klAt:0,view:null,off:0};
+const st={spot:null,fx:null,fxAt:0,first:null,tf:'1d',u:'thb',kl:[],vp:null,timer:null,klAt:0,view:null,off:0,asset:'home',live:null,fxSym:'DXY'};
+const AS={home:{name:'สรุป',title:'สรุปภาพรวมตลาด',tfs:[]},gold:{name:'ทองคำ',title:'ราคาทองคำไทย จากราคาทองโลก',tfs:['4h','1d','3d','1w','1M']},
+  ndx:{name:'Nasdaq',title:'Nasdaq (Nasdaq-100)',tfs:['4h','1d','3d','1w','1M'],every:300e3},
+  btc:{name:'Bitcoin',title:'Bitcoin (BTC/USDT)',tfs:['4h','1d','3d','1w','1M'],every:60e3},
+  fx:{name:'ดอกเบี้ย & ค่าเงิน',title:'ดอกเบี้ยนโยบาย 5 มหาอำนาจ + ไทย และดัชนีค่าเงิน',tfs:['1d','3d','1w','1M'],every:3600e3},
+  fng:{name:'Fear & Greed',title:'ดัชนีความกลัว–ความโลภ (Crypto Fear & Greed)',tfs:['1d','3d','1w','1M'],every:1800e3}};
+const isG=()=>st.asset==='gold';
+const FXN={DXY:'ดัชนีดอลลาร์ (DXY)',EURUSD:'EUR/USD',USDJPY:'USD/JPY',GBPUSD:'GBP/USD',USDCNY:'USD/CNY',USDTHB:'USD/THB'};
+const fmtA=(a,sym,v)=>a==='fng'?fmt(v,0):a==='fx'?fmt(v,sym==='DXY'||sym==='USDJPY'||sym==='USDTHB'?2:4):'$'+fmt(v,a==='btc'?0:a==='gold'?1:2);
+const fmtP=v=>fmtA(st.asset,st.fxSym,v);
+const vpw=W=>Math.round(W*(isG()?(W<520?.26:.22):(W<520?.25:.15)));
+const fngTxt=v=>v<25?'กลัวสุดขีด (Extreme Fear)':v<45?'กลัว (Fear)':v<=55?'กลาง ๆ (Neutral)':v<=75?'โลภ (Greed)':'โลภสุดขีด (Extreme Greed)';
 const vr=()=>{const n=st.kl.length,v=Math.round(Math.min(Math.max(st.view||TF[st.tf].def,20),n)),o=Math.round(Math.min(Math.max(st.off,0),n-v));st.view=v;st.off=o;return[n-o-v,n-o]};
 const keys=['prem','spread','labor','ornCut','iv','rnd'];
-try{const s=JSON.parse(localStorage.getItem('goldth2')||'{}');keys.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(s.tf)st.tf=s.tf;if(s.u)st.u=s.u;st.log=!!s.log}catch(e){}
-const save=()=>{try{const o={tf:st.tf,u:st.u,log:st.log};keys.forEach(k=>o[k]=$(k).value);localStorage.setItem('goldth2',JSON.stringify(o))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('goldth2')||'{}');keys.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(s.tf)st.tf=s.tf;if(s.u)st.u=s.u;st.log=!!s.log;if(s.tdKey)$('tdKey').value=s.tdKey;if(s.tdSym)$('tdSym').value=s.tdSym;if(s.fxSym)st.fxSym=s.fxSym;if(s.anKey)$('anKey').value=s.anKey;if(s.anModel)$('anModel').value=s.anModel}catch(e){}
+{const h=location.hash.slice(1);if(AS[h])st.asset=h}
+const save=()=>{try{const o={tf:st.tf,u:st.u,log:st.log,asset:st.asset,tdKey:$('tdKey').value.trim(),tdSym:$('tdSym').value.trim(),fxSym:st.fxSym,anKey:$('anKey').value.trim(),anModel:$('anModel').value};keys.forEach(k=>o[k]=$(k).value);localStorage.setItem('goldth2',JSON.stringify(o))}catch(e){}};
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
 const fmt=(n,d=0)=>n==null||!isFinite(n)?'–':n.toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d});
 const R=n=>{const r=+$('rnd').value;return Math.round(n/r)*r};
-const curSpot=()=>num($('spotMan').value)??st.spot??(st.kl.length?st.kl[st.kl.length-1].c*ratio():null);
+const curSpot=()=>isG()?(num($('spotMan').value)??st.spot??(st.kl.length?st.kl[st.kl.length-1].c*ratio():null)):(st.asset==='btc'&&st.live?st.live:(st.kl.length?st.kl[st.kl.length-1].c:null));
 const curFx=()=>num($('fxMan').value)??st.fx;
-const ratio=()=>{const p=st.kl.length?st.kl[st.kl.length-1].c:null;return st.spot&&p?st.spot/p:1};
+const ratio=()=>{if(!isG())return 1;const p=st.kl.length?st.kl[st.kl.length-1].c:null;return st.spot&&p?st.spot/p:1};
 const toThb=usd=>{const fx=curFx();if(fx==null)return null;return R(usd*fx*K+(num($('prem').value)||0))+(num($('spread').value)||0)};
 
 function prices(){
-  const spot=curSpot(),fx=curFx();if(spot==null||fx==null)return null;
+  const spot=isG()?curSpot():(num($('spotMan').value)??st.spot),fx=curFx();if(spot==null||fx==null)return null;
   const raw=spot*fx*K,barBuy=R(raw+(num($('prem').value)||0)),barSell=barBuy+(num($('spread').value)||0);
   return{spot,fx,raw,barBuy,barSell,ornBuy:R(barBuy*(1-(num($('ornCut').value)||0)/100)),ornSell:barSell+(num($('labor').value)||0)};
 }
 function chg(el,now,base,d){if(base==null){el.textContent='';return}const x=now-base;el.className='chg '+(x>=0?'up':'dn');el.textContent=(x>=0?'▲ +':'▼ ')+fmt(x,d)+' ('+(x>=0?'+':'')+(x/base*100).toFixed(2)+'%)'}
 function render(){
-  if(st.kl.length>=20){const[a,b]=vr();st.vp=buildVP(st.kl.slice(a,b))}
-  const p=prices();
+  if(st.kl.length>=20){const[a,b]=vr();st.vp=isG()?buildVP(st.kl.slice(a,b)):null}
+  if(!isG()){
+    const now=curSpot(),prev=st.kl.length>1?st.kl[st.kl.length-2].c:null;
+    $('oxPrice').textContent=now==null?'–':fmtP(now);chg($('oxChg'),now,prev,st.asset==='fng'?0:2);
+    $('oxSub').textContent=now==null?'':st.asset==='fx'?(st.fxSym==='DXY'?'คำนวณจากอัตราอ้างอิง ECB ตามสูตรของ ICE (EUR 57.6%, JPY 13.6%, GBP 11.9%, CAD 9.1%, SEK 4.2%, CHF 3.6%)':'อัตราอ้างอิงรายวันของ ECB')+' · ค่าปิดรายวัน':st.asset==='btc'?(st.fx?'≈ ฿'+fmt(now*st.fx)+' · USD/THB '+fmt(st.fx,2):''):st.asset==='fng'?fngTxt(now)+' · ค่า 0–100 อัปเดตวันละครั้ง':($('tdSym').value.trim().toUpperCase()||'QQQ')+' · อัปเดตทุก 5 นาที (ข้อมูลอาจช้ากว่าตลาดจริง)';
+  }
+  const p=isG()?prices():null;
   if(p){
     $('barSell').textContent=fmt(p.barSell)+' ฿';$('barBuy').textContent=fmt(p.barBuy)+' ฿';
     $('ornSell').textContent=fmt(p.ornSell)+' ฿';$('ornBuy').textContent=fmt(p.ornBuy)+' ฿';
@@ -174,7 +244,7 @@ function render(){
     chg($('chgSpot'),p.spot,o,2);chg($('chgSell'),p.barSell,o!=null?toThb(o):null,0);
     calc(p);
   }
-  table();draw();
+  table();draw();renderAnalysis();
 }
 function calc(p=prices()){
   if(!p)return;
@@ -201,7 +271,17 @@ function buildVP(kl){
   const mid=i=>lo+(i+.5)*step;
   return{lo,hi,step,bins,max:Math.max(...bins),poc:mid(poc),vah:lo+(H+1)*step,val:lo+L*step,vaL:L,vaH:H,pocI:poc,hvn:peaks.map(i=>({p:mid(i),v:sm[i]}))};
 }
+function swingLevels(){
+  if(st.kl.length<20)return[];const[a,b]=vr(),cs=st.kl.slice(a,b),now=curSpot();if(now==null)return[];
+  const pts=[...pivots(cs.map(c=>c.l),true,5,5).map(i=>cs[i].l),...pivots(cs.map(c=>c.h),false,5,5).map(i=>cs[i].h)].sort((x,y)=>x-y);
+  const tol=st.asset==='fng'?3:now*(st.asset==='fx'?0.006:0.012),cl=[];
+  for(const p of pts){const g=cl[cl.length-1];if(g&&p-g.max<=tol){g.s+=p;g.n++;g.max=p}else cl.push({s:p,n:1,max:p})}
+  const lv=cl.map(g=>({p:g.s/g.n,n:g.n}));
+  const res=lv.filter(x=>x.p>now).sort((x,y)=>x.p-y.p).slice(0,3),sup=lv.filter(x=>x.p<now).sort((x,y)=>y.p-x.p).slice(0,3);
+  return[...res.map((x,i)=>({n:'R'+(i+1),c:'tR',p:x.p,k:x.n})),...sup.map((x,i)=>({n:'S'+(i+1),c:'tS',p:x.p,k:x.n}))].sort((x,y)=>y.p-x.p);
+}
 function levels(){
+  if(!isG())return swingLevels();
   const vp=st.vp;if(!vp)return[];
   const r=ratio(),now=curSpot()??vp.poc*r,out=[];
   const sorted=vp.hvn.map(h=>({p:h.p*r,v:h.v}));
@@ -212,6 +292,15 @@ function levels(){
 }
 function table(){
   const now=curSpot(),lv=levels();$('tfName').textContent=TF[st.tf].name;
+  if(!isG()){
+    $('lvH').innerHTML='<tr><th>ระดับ</th><th>'+(st.asset==='fng'?'ค่าดัชนี':'ราคา')+'</th><th>แตะ (ครั้ง)</th><th>ห่าง</th></tr>';
+    if(!lv.length){$('lv').innerHTML='<tr><td colspan="4" class="k">'+(st.kl.length?'ไม่พบแนวในช่วงนี้ ลองซูมออก':'กำลังโหลด…')+'</td></tr>';return}
+    const pc=v=>st.asset==='fng'?((v-now>=0?'+':'')+fmt(v-now,0)):((v-now>=0?'+':'')+((v-now)/now*100).toFixed(1)+'%');
+    const rows=[];let placed=false;const nowRow=()=>`<tr class="now"><td>ตอนนี้</td><td>${fmtP(now)}</td><td></td><td></td></tr>`;
+    for(const l of lv){if(!placed&&l.p<now){rows.push(nowRow());placed=true}
+      rows.push(`<tr><td><span class="tag ${l.c}">${l.n}</span></td><td>${fmtP(l.p)}</td><td>${l.k}</td><td class="${l.p>=now?'up':'dn'}">${pc(l.p)}</td></tr>`)}
+    if(!placed)rows.push(nowRow());$('lv').innerHTML=rows.join('');return}
+  $('lvH').innerHTML='<tr><th>ระดับ</th><th>Spot USD/oz</th><th>ทองแท่งขายออก ฿</th><th>ห่าง</th></tr>';
   if(!lv.length){$('lv').innerHTML='<tr><td colspan="4" class="k">กำลังโหลดข้อมูลวอลุ่ม…</td></tr>';return}
   const rows=[];let placed=false;
   const nowRow=()=>`<tr class="now"><td>ราคาตอนนี้</td><td>${fmt(now,2)}</td><td>${fmt(toThb(now))}</td><td></td></tr>`;
@@ -231,7 +320,7 @@ function rsiCalc(c,n=14){const o=new Array(c.length).fill(null);let g=0,l=0;
     if(i<=n){g+=up;l+=dn;if(i===n){g/=n;l/=n}else continue}else{g=(g*(n-1)+up)/n;l=(l*(n-1)+dn)/n}
     o[i]=l===0?100:100-100/(1+g/l)}return o}
 function macdCalc(c){const e26=ema(c,26),m=ema(c,12).map((v,i)=>v-e26[i]),sg=ema(m,9);return c.map((_,i)=>i<25?null:{m:m[i],s:sg[i],h:m[i]-sg[i]})}
-function pivots(v,isLow,kL=3,kR=2){const o=[];for(let i=kL;i<v.length-kR;i++){let ok=true;for(let j=i-kL;j<=i+kR&&ok;j++)if(j!==i&&(isLow?v[j]<=v[i]:v[j]>=v[i]))ok=false;if(ok)o.push(i)}return o}
+function pivots(v,isLow,kL=3,kR=2){const o=[];for(let i=kL;i<v.length-kR;i++){let ok=true;for(let j=i-kL;j<=i+kR&&ok;j++)if(j!==i&&(j<i?(isLow?v[j]<=v[i]:v[j]>=v[i]):(isLow?v[j]<v[i]:v[j]>v[i])))ok=false;if(ok)o.push(i)}return o}
 function divergences(cs,rs,md){
   const out={},add=(i,a,type,src)=>{const k=type+i;(out[k]=out[k]||{i,a,type,src:[]}).src.push(src)};
   const chk=(piv,isLow)=>{for(let x=1;x<piv.length;x++){const a=piv[x-1],b=piv[x];if(b-a<4||b-a>60)continue;
@@ -242,6 +331,112 @@ function divergences(cs,rs,md){
   chk(pivots(cs.map(c=>c.l),true),true);chk(pivots(cs.map(c=>c.h),false),false);
   return Object.values(out).sort((a,b)=>a.i-b.i)}
 
+/* ---------- Auto analysis ---------- */
+function swingFrom(cs,now,tol){
+  const pts=[...pivots(cs.map(c=>c.l),true,5,5).map(i=>cs[i].l),...pivots(cs.map(c=>c.h),false,5,5).map(i=>cs[i].h)].sort((x,y)=>x-y),cl=[];
+  for(const p of pts){const g=cl[cl.length-1];if(g&&p-g.max<=tol){g.s+=p;g.n++;g.max=p}else cl.push({s:p,n:1,max:p})}
+  const lv=cl.map(g=>g.s/g.n);return{sup:lv.filter(x=>x<now).sort((x,y)=>y-x)[0],res:lv.filter(x=>x>now).sort((x,y)=>x-y)[0]}}
+const LBL=[[4,'ขาขึ้นแข็งแรง','#15803d'],[2,'ขาขึ้น','#4d9e6b'],[-1,'ไซด์เวย์','#8a8f98'],[-3,'ขาลง','#d9735f'],[-99,'ขาลงแรง','#c0392b']];
+function analyze(cs,a,sym,k=1,lvOv){
+  if(!cs||cs.length<35)return null;
+  const K=cs.map(x=>({...x,o:x.o*k,h:x.h*k,l:x.l*k,c:x.c*k})),c=K.map(x=>x.c),n=c.length,last=c[n-1],prev=c[n-2];
+  const e50=ema(c,50),e200=n>=200?ema(c,200):null,rs=rsiCalc(c),md=macdCalc(c);
+  const dv=divergences(K,rs,md).filter(d=>d.i>=n-12),D=dv[dv.length-1]||null;
+  const E=e50[n-1],Eup=e50[n-1]>e50[n-6],E2=e200?e200[n-1]:null,Rv=rs[n-1],M=md[n-1],Mp=md[n-2];
+  let sc=(last>E?1:-1)+(Eup?1:-1);if(E2)sc+=last>E2?1:-1;if(M){sc+=M.m>M.s?1:-1;sc+=M.m>0?1:-1}if(Rv!=null)sc+=Rv>55?1:Rv<45?-1:0;if(D)sc+=D.type==='bull'?1:-1;
+  const L=LBL.find(x=>sc>=x[0]);
+  let sr;if(lvOv){const s1=lvOv.filter(l=>l.c==='tS'||(l.p<last&&l.c!=='tR')).map(l=>l.p).filter(p=>p<last).sort((x,y)=>y-x)[0],r1=lvOv.filter(l=>l.p>last&&l.c!=='tS').map(l=>l.p).sort((x,y)=>x-y)[0];sr={sup:s1,res:r1}}
+  else sr=swingFrom(K.slice(-150),last,a==='fng'?3:last*(a==='fx'?0.006:0.012));
+  const f=v=>fmtA(a,sym,v),pc=v=>(v>=last?'+':'')+(a==='fng'?fmt(v-last,0)+' จุด':((v-last)/last*100).toFixed(1)+'%');
+  const ln=[];
+  ln.push(`แนวโน้ม: ${L[1]} (คะแนน ${sc>0?'+':''}${sc})`);
+  if(a==='fng')ln.push(`ค่าดัชนี ${fmt(last,0)} = ${fngTxt(last)}${last<25?' · ตลาดกลัวมาก ในอดีตมักเป็นช่วงที่ราคาคริปโตใกล้จุดต่ำ แต่ไม่เสมอไป':last>75?' · ตลาดโลภมาก ระวังความร้อนแรงเกินไป':''}`);
+  ln.push(`${a==='fng'?'ค่า':'ราคา'} ${f(last)} ${last>E?'อยู่เหนือ':'อยู่ต่ำกว่า'} EMA50 (${f(E)})${E2?` และ${last>E2?'อยู่เหนือ':'อยู่ต่ำกว่า'} EMA200 (${f(E2)})`:''} · EMA50 ${Eup?'ชี้ขึ้น':'ชี้ลง'}`);
+  if(Rv!=null)ln.push(`RSI ${Rv.toFixed(1)} → ${Rv>=70?'ซื้อมากเกินไป ระวังแรงขายทำกำไร':Rv<=30?'ขายมากเกินไป มีโอกาสเด้งกลับ':Rv>55?'โมเมนตัมค่อนข้างแข็ง':Rv<45?'โมเมนตัมค่อนข้างอ่อน':'อยู่โซนกลาง'}`);
+  if(M&&Mp)ln.push(`MACD ${M.m>M.s?'อยู่เหนือ':'อยู่ใต้'}เส้น Signal และ${M.m>0?'อยู่เหนือ':'อยู่ใต้'} 0 · Histogram ${M.h>Mp.h?'เพิ่มขึ้น (โมเมนตัมดีขึ้น)':'ลดลง (โมเมนตัมแย่ลง)'}`);
+  ln.push(D?`พบ ${D.type==='bull'?'Bullish':'Bearish'} divergence (${D.src.join('+')}) เมื่อ ${n-1-D.i} แท่งก่อน → ${D.type==='bull'?'แรงขายเริ่มอ่อน อาจกลับตัวขึ้น':'แรงซื้อเริ่มอ่อน อาจกลับตัวลง'}`:'ไม่พบ divergence ใน 12 แท่งล่าสุด');
+  if(sr.sup||sr.res)ln.push(`แนวรับใกล้สุด ${sr.sup?f(sr.sup)+' ('+pc(sr.sup)+')':'–'} · แนวต้านใกล้สุด ${sr.res?f(sr.res)+' ('+pc(sr.res)+')':'–'}`);
+  ln.push('สรุป: '+({'ขาขึ้นแข็งแรง':'ขาขึ้นชัดเจน ตัวชี้วัดส่วนใหญ่เป็นบวก'+(Rv>=70?' แต่ RSI สูงมาก ระวังการพักตัว':''),'ขาขึ้น':'เอียงไปทางขาขึ้น จับตาการผ่านแนวต้าน','ไซด์เวย์':'ยังไม่มีทิศทางชัด รอการเบรกแนวรับหรือแนวต้าน','ขาลง':'เอียงไปทางขาลง ระวังการหลุดแนวรับ','ขาลงแรง':'ขาลงชัดเจน รอสัญญาณกลับตัว เช่น Bullish divergence'+(Rv<=30?' (RSI ต่ำมาก อาจมีการเด้ง)':'')})[L[1]]);
+  return{last,prev,sc,label:L[1],col:L[2],rsi:Rv,macd:M?{m:+M.m.toFixed(4),signal:+M.s.toFixed(4),hist:+M.h.toFixed(4)}:null,ema50:E,ema200:E2,div:D?{type:D.type,src:D.src,barsAgo:n-1-D.i}:null,sup:sr.sup,res:sr.res,lines:ln};
+}
+function renderAnalysis(){
+  if(st.asset==='home')return;$('anTf').textContent='· '+(AS[st.asset].name)+(st.asset==='fx'?' '+FXN[st.fxSym]:'')+' · '+TF[st.tf].name;
+  const A=st.kl.length?analyze(st.kl,st.asset,st.fxSym,ratio(),levels()):null;
+  $('anText').textContent=A?A.lines.join('\n'):(st.kl.length?'ข้อมูลยังไม่พอสำหรับวิเคราะห์ (ต้องมีอย่างน้อย 35 แท่ง)':'กำลังโหลด…');
+}
+
+/* ---------- Claude AI ---------- */
+async function askClaude(content,out,btn){
+  const key=$('anKey').value.trim();
+  if(!key){out.textContent='ยังไม่ได้ใส่ Anthropic API key — ไปที่หน้า "สรุป" แล้วเปิด "ตั้งค่า Claude AI"';return}
+  btn.disabled=true;const old=btn.textContent;btn.textContent='Claude กำลังวิเคราะห์…';out.textContent='';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:$('anModel').value,max_tokens:1500,system:'คุณคือนักวิเคราะห์ทางเทคนิคที่อธิบายเป็นภาษาไทยให้คนทั่วไปเข้าใจ ใช้เฉพาะข้อมูลตัวเลขที่ได้รับ ห้ามแต่งตัวเลขหรือข่าวเพิ่ม เขียนกระชับไม่เกิน 300 คำ เป็นข้อความธรรมดา ไม่ใช้ markdown แบ่งเป็นหัวข้อสั้น ๆ: ภาพรวม, ระยะสั้น (1D), ระยะกลาง (1W), ระยะยาว (1M), จุดที่ต้องจับตา (แนวรับ/แนวต้าน/สัญญาณ), ความเสี่ยง ไม่ฟันธงให้ซื้อหรือขาย และปิดท้ายว่าไม่ใช่คำแนะนำการลงทุน',
+        messages:[{role:'user',content}]})});
+    const j=await r.json();
+    if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+    out.textContent=j.content.filter(b=>b.type==='text').map(b=>b.text).join('').replace(/\*\*|^#+\s*/gm,'');
+  }catch(e){out.textContent='เรียก Claude ไม่สำเร็จ: '+String(e.message||e).slice(0,200)}
+  btn.disabled=false;btn.textContent=old;
+}
+const pack=A=>A?{ล่าสุด:+A.last.toFixed(4),แนวโน้ม:A.label,คะแนน:A.sc,RSI:A.rsi!=null?+A.rsi.toFixed(1):null,MACD:A.macd,EMA50:+A.ema50.toFixed(4),EMA200:A.ema200?+A.ema200.toFixed(4):null,divergence:A.div,แนวรับใกล้สุด:A.sup?+A.sup.toFixed(4):null,แนวต้านใกล้สุด:A.res?+A.res.toFixed(4):null}:null;
+async function aiPage(){
+  const a=st.asset,sym=st.fxSym,out=$('aiPageOut'),btn=$('aiPage');
+  if(!$('anKey').value.trim()){out.textContent='ยังไม่ได้ใส่ Anthropic API key — ไปที่หน้า "สรุป" แล้วเปิด "ตั้งค่า Claude AI"';return}
+  out.textContent='กำลังรวบรวมข้อมูล 1D / 1W / 1M…';const data={};
+  for(const tf of['1d','1w','1M']){try{const cs=await loadSeries(a,tf,sym);const k=a==='gold'&&st.spot&&cs.length?st.spot/cs[cs.length-1].c:1;data[tf]=pack(analyze(cs,a,sym,k))}catch(e){data[tf]=null}}
+  const cur=st.kl.slice(-30).map(c=>+(c.c*ratio()).toFixed(4));
+  const extra=a==='gold'&&prices()?{ราคาทองแท่งไทยขายออกต่อบาท:prices().barSell,USDTHB:st.fx}:a==='fx'?{ดอกเบี้ยนโยบาย:RATES}:{};
+  await askClaude(`วิเคราะห์ ${AS[a].name}${a==='fx'?' ('+FXN[sym]+')':''} จากข้อมูลตัวชี้วัดต่อไปนี้ (คำนวณจากแท่งเทียน 1D, 1W, 1M)\n${JSON.stringify({ตัวชี้วัด:data,timeframeที่ผู้ใช้ดูอยู่:TF[st.tf].name,ราคาปิด30แท่งล่าสุดของtimeframeนี้:cur,แนวรับแนวต้านบนกราฟ:levels().map(l=>({ระดับ:l.n,ราคา:+l.p.toFixed(4)})),...extra})}`,out,btn);
+}
+const RATES={'สหรัฐฯ Fed':'3.75–4.00%','ยูโรโซน ECB (deposit)':'2.50%','ญี่ปุ่น BoJ':'1.25%','อังกฤษ BoE':'4.00%','จีน LPR 1 ปี':'3.00%','ไทย กนง.':'1.00%','ข้อมูล ณ':'29 พ.ย. 2026'};
+
+/* ---------- Home ---------- */
+const HOME=[{a:'gold',n:'ทองคำ'},{a:'ndx',n:'Nasdaq'},{a:'btc',n:'Bitcoin'},{a:'fng',n:'Fear & Greed'},{a:'fx',s:'DXY',n:'DXY ดัชนีดอลลาร์'},{a:'fx',s:'USDTHB',n:'USD/THB'}];
+async function loadHome(){
+  st.home=st.home||{};const jobs=[];
+  for(const h of HOME){const id=h.a+(h.s||'');
+    if(h.a==='ndx'&&!$('tdKey').value.trim()){st.home[id]={nokey:true};continue}
+    jobs.push((async()=>{const r={};for(const tf of['1d','1w','1M']){try{const cs=await loadSeries(h.a,tf,h.s);const k=h.a==='gold'&&st.spot&&cs.length?st.spot/cs[cs.length-1].c:1;r[tf]=analyze(cs,h.a,h.s,k)}catch(e){r[tf]=null}}st.home[id]=r})());}
+  await Promise.allSettled(jobs);st.homeAt=Date.now();
+}
+function renderHome(){
+  const H=st.home||{},cards=[],txt=[];
+  for(const h of HOME){const id=h.a+(h.s||''),r=H[id];
+    if(!r){cards.push(`<div class="card hc" data-go="${id}"><b>${h.n}</b><span class="k">กำลังโหลด…</span></div>`);continue}
+    if(r.nokey){cards.push(`<div class="card hc" data-go="${id}"><b>${h.n}</b><span class="k">ต้องใส่ API key ของ Twelve Data ก่อน แตะเพื่อไปตั้งค่า</span></div>`);continue}
+    const d=r['1d'];if(!d){cards.push(`<div class="card hc" data-go="${id}"><b>${h.n}</b><span class="k">โหลดข้อมูลไม่ได้</span></div>`);continue}
+    const ch=(d.last-d.prev)/d.prev*100,f=v=>fmtA(h.a,h.s,v);
+    let price=f(d.last),sub='';
+    if(h.a==='gold'){const p=prices();if(p){price='฿'+fmt(p.barSell);sub='ทองแท่งขายออก · Spot $'+fmt(p.spot,1)}}
+    if(h.a==='btc'&&st.fx)sub='≈ ฿'+fmt(d.last*st.fx);
+    if(h.a==='fng')sub=fngTxt(d.last);
+    const chips=['1d','1w','1M'].map(tf=>{const x=r[tf];return x?`<span class="chip" style="background:${x.col}">${tf.toUpperCase()} ${x.label}</span>`:`<span class="chip" style="background:#999">${tf.toUpperCase()} –</span>`}).join('');
+    const dvTxt=['1d','1w','1M'].map(tf=>r[tf]&&r[tf].div?`${r[tf].div.type==='bull'?'🟢':'🔴'} ${tf.toUpperCase()} ${r[tf].div.type==='bull'?'Bullish':'Bearish'} div.`:'').filter(Boolean).join(' · ');
+    cards.push(`<div class="card hc" data-go="${id}"><div class="row"><b>${h.n}</b><span class="chg ${ch>=0?'up':'dn'}">${ch>=0?'▲ +':'▼ '}${ch.toFixed(2)}%</span></div>
+      <div class="v ${h.a==='gold'?'g':''}" style="font-size:26px">${price}</div>${sub?`<div class="k">${sub}</div>`:''}
+      <div class="chips">${chips}</div><div class="k">RSI(1D) ${d.rsi!=null?d.rsi.toFixed(0):'–'}${dvTxt?' · '+dvTxt:''}</div></div>`);
+    txt.push(`${h.n}: 1D ${d.label} · 1W ${r['1w']?r['1w'].label:'–'} · 1M ${r['1M']?r['1M'].label:'–'}${d.rsi>=70?' (RSI 1D สูง)':d.rsi<=30?' (RSI 1D ต่ำ)':''}`);
+  }
+  $('hCards').innerHTML=cards.join('');
+  const g=H.gold,dx=H.fxDXY,fg=H.fng,th=H.fxUSDTHB,notes=[];
+  if(g&&g['1w']&&dx&&dx['1w']){const gs=g['1w'].sc,ds=dx['1w'].sc;
+    if(ds<=-2&&gs>=2)notes.push('ดอลลาร์ (DXY) อ่อนค่าในกรอบสัปดาห์ ขณะที่ทองเป็นขาขึ้น ไปในทิศทางที่มักเห็นบ่อย คือดอลลาร์อ่อนหนุนราคาทอง');
+    else if(ds>=2&&gs>=2)notes.push('ทองยังเป็นขาขึ้นแม้ดอลลาร์แข็งค่า แสดงว่ามีแรงซื้อทองจากปัจจัยอื่นด้วย');
+    else if(ds>=2&&gs<=-2)notes.push('ดอลลาร์แข็งค่าและทองอ่อนตัว เป็นแรงกดดันต่อราคาทอง');}
+  if(fg&&fg['1d'])notes.push(`Fear & Greed (คริปโต) อยู่ที่ ${fmt(fg['1d'].last,0)} = ${fngTxt(fg['1d'].last)}`);
+  if(th&&th['1w'])notes.push(`เงินบาท: USD/THB กรอบสัปดาห์เป็น${th['1w'].label} (${th['1w'].sc>0?'บาทมีแนวโน้มอ่อนค่า':th['1w'].sc<0?'บาทมีแนวโน้มแข็งค่า':'ทรงตัว'})`);
+  notes.push('ดอกเบี้ยนโยบาย: สหรัฐฯ 3.75–4.00% · ยูโรโซน 2.50% · ญี่ปุ่น 1.25% · อังกฤษ 4.00% · จีน 3.00% · ไทย 1.00% (ณ 29 พ.ย. 2026)');
+  $('hText').textContent=(txt.length?txt.join('\n')+'\n\n':'')+notes.join('\n')+'\n\nแนวโน้มคิดจาก EMA50/EMA200, RSI, MACD และ divergence เป็นการวิเคราะห์ทางเทคนิคอัตโนมัติ ไม่ใช่คำแนะนำการลงทุน';
+}
+$('hCards').addEventListener('click',e=>{const c=e.target.closest('[data-go]');if(!c)return;const id=c.dataset.go;if(id.startsWith('fx')){st.fxSym=id.slice(2)}switchAsset(id.startsWith('fx')?'fx':id)});
+$('aiHome').addEventListener('click',()=>{const H=st.home||{},data={};
+  for(const h of HOME){const r=H[h.a+(h.s||'')];if(r&&!r.nokey)data[h.n]={'1D':pack(r['1d']),'1W':pack(r['1w']),'1M':pack(r['1M'])}}
+  const p=prices();askClaude(`สรุปภาพรวมตลาดจากข้อมูลตัวชี้วัดของแต่ละสินทรัพย์ต่อไปนี้ (1D/1W/1M) และดอกเบี้ยนโยบาย ให้เชื่อมโยงความสัมพันธ์ระหว่างตลาด เช่น ดอลลาร์กับทอง ดอกเบี้ยกับค่าเงิน และ sentiment คริปโต แล้วบอกว่าคนไทยที่สนใจทองควรจับตาอะไร\n${JSON.stringify({สินทรัพย์:data,ดอกเบี้ยนโยบาย:RATES,ทองแท่งไทยขายออกต่อบาท:p?p.barSell:null,USDTHB:st.fx})}`,$('aiHomeOut'),$('aiHome'))});
+$('aiPage').addEventListener('click',aiPage);
+['anKey','anModel'].forEach(k=>$(k).addEventListener('change',save));
+
 /* ---------- Chart ---------- */
 const cv=$('cv'),ctx=cv.getContext('2d');
 function draw(){
@@ -250,25 +445,27 @@ function draw(){
   const mut=getComputedStyle($('cMut')).color,line=getComputedStyle($('cLine')).color,bg=getComputedStyle($('cBg')).color;
   ctx.font='12px "IBM Plex Sans Thai",sans-serif';
   const kl=st.kl,vp=st.vp;
-  if(kl.length<2||!vp){ctx.fillStyle=mut;ctx.textAlign='center';if(st.klFail){ctx.fillText('ไม่มีอินเทอร์เน็ต — ถ้าเปิดในแอป Claude',W/2,H/2-10);ctx.fillText('ให้เปิดผ่าน Safari / Chrome แทน',W/2,H/2+10)}else ctx.fillText('กำลังโหลดกราฟ…',W/2,H/2);return}
+  if(kl.length<2||(isG()&&!vp)){ctx.fillStyle=mut;ctx.textAlign='center';if(st.klFail){ctx.fillText(st.failMsg||'ไม่มีอินเทอร์เน็ต — ถ้าเปิดในแอป Claude',W/2,H/2-10);if(!st.failMsg)ctx.fillText('ให้เปิดผ่าน Safari / Chrome แทน',W/2,H/2+10)}else ctx.fillText('กำลังโหลดกราฟ…',W/2,H/2);$('divList').innerHTML='';return}
   const r=ratio(),conv=v=>st.u==='usd'?v*r:(toThb(v*r)??v*r);
-  const small=W<520,Lp=small?50:66,VPW=Math.round(W*(small?.26:.22)),Rp=8,T=10,B=24,px1=W-Rp-VPW-6;
+  const small=W<520,Lp=small?50:66,VPW=vpw(W),Rp=8,T=10,B=24,px1=W-Rp-VPW-6;
   const PB=Math.round(H*.56),gap=14,RH=Math.round((H-B-PB-2*gap)/2),R0=PB+gap,M0=R0+RH+gap;
   const full=kl.map(c=>({...c}));const live=curSpot();
   if(live){const lc=full[full.length-1],v=live/r;lc.c=v;lc.h=Math.max(lc.h,v);lc.l=Math.min(lc.l,v)}
   const[s0,s1]=vr(),cs2=full.slice(s0,s1);
-  let mn=vp.lo,mx=vp.hi;for(const c of cs2){mn=Math.min(mn,c.l);mx=Math.max(mx,c.h)}
-  const lg=st.log,f=v=>lg?Math.log(Math.max(v,1e-6)):v,fi=v=>lg?Math.exp(v):v;
+  let mn=vp?vp.lo:Infinity,mx=vp?vp.hi:-Infinity;for(const c of cs2){mn=Math.min(mn,c.l);mx=Math.max(mx,c.h)}
+  if(st.asset==='fng'){mn=Math.min(mn,0);mx=Math.max(mx,100)}
+  const lg=st.log&&st.asset!=='fng',f=v=>lg?Math.log(Math.max(v,1e-6)):v,fi=v=>lg?Math.exp(v):v;
   {const a=f(mn),b=f(mx),pd=(b-a)*.04;mn=fi(a-pd);mx=fi(b+pd)}
   const nC=cs2.length,cw=(px1-Lp)/nC,Y=v=>T+(PB-T)*(1-(f(v)-f(mn))/(f(mx)-f(mn))),Xi=i=>Lp+cw*(i+.5);
   ctx.strokeStyle=line;ctx.fillStyle=mut;ctx.lineWidth=1;ctx.textAlign='right';ctx.textBaseline='middle';
   const alt=v=>st.u==='usd'?toThb(v*r):v*r;
-  for(let i=0;i<=5;i++){const v=fi(f(mn)+(f(mx)-f(mn))*i/5),y=Y(v);ctx.beginPath();ctx.moveTo(Lp,y);ctx.lineTo(W-Rp,y);ctx.stroke();ctx.fillStyle=mut;ctx.textAlign='right';ctx.fillText((st.u==='usd'?'$':'฿')+fmt(conv(v)),Lp-6,y);
-    if(i>0&&i<5){const a=alt(v);if(a!=null){ctx.textAlign='left';ctx.fillStyle=mut;ctx.fillText((st.u==='usd'?'฿':'$')+fmt(a),W-Rp-VPW+2,y-8)}}}
+  for(let i=0;i<=5;i++){const v=fi(f(mn)+(f(mx)-f(mn))*i/5),y=Y(v);ctx.beginPath();ctx.moveTo(Lp,y);ctx.lineTo(W-Rp,y);ctx.stroke();ctx.fillStyle=mut;ctx.textAlign='right';ctx.fillText(isG()?(st.u==='usd'?'$':'฿')+fmt(conv(v)):fmtP(v).replace(/\.\d+$/,''),Lp-6,y);
+    if(isG()&&i>0&&i<5){const a=alt(v);if(a!=null){ctx.textAlign='left';ctx.fillStyle=mut;ctx.fillText((st.u==='usd'?'฿':'$')+fmt(a),W-Rp-VPW+2,y-8)}}}
   ctx.textAlign='center';ctx.textBaseline='top';const nT=small?2:4;
   for(let i=0;i<=nT;i++){const ci=Math.round((nC-1)*i/nT),d=new Date(cs2[ci].t);const lab=d.toLocaleDateString('th-TH',st.tf==='4h'||st.tf==='1d'?{day:'numeric',month:'short'}:st.tf==='1M'?{year:'numeric'}:{month:'short',year:'2-digit'});ctx.fillText(lab,Math.min(Math.max(Xi(ci),Lp+24),px1-24),H-B+6)}
+  if(st.asset==='fng'){[[0,25,'rgba(208,57,43,.08)'],[75,100,'rgba(26,143,78,.08)']].forEach(([a,b2,c])=>{ctx.fillStyle=c;ctx.fillRect(Lp,Y(b2),px1-Lp,Y(a)-Y(b2))})}
   // volume profile bars
-  vp.bins.forEach((v,i)=>{const y=Y(vp.lo+(i+1)*vp.step),bh=Y(vp.lo+i*vp.step)-y,w=VPW*v/vp.max;
+  if(vp)vp.bins.forEach((v,i)=>{const y=Y(vp.lo+(i+1)*vp.step),bh=Y(vp.lo+i*vp.step)-y,w=VPW*v/vp.max;
     ctx.fillStyle=i===vp.pocI?'rgba(201,151,28,.95)':(i>=vp.vaL&&i<=vp.vaH?'rgba(201,151,28,.45)':'rgba(140,140,150,.3)');
     ctx.fillRect(W-Rp-w,y,w,Math.max(1,bh-1))});
   // candles
@@ -282,9 +479,10 @@ function draw(){
   for(const l of levels().filter(l=>l.c!=='tN').sort((a,b)=>b.p-a.p)){
     const y=Y(l.p/r);ctx.strokeStyle=col[l.c];ctx.lineWidth=1.2;ctx.setLineDash(l.c==='tP'?[]:[5,4]);
     ctx.globalAlpha=.8;ctx.beginPath();ctx.moveTo(Lp,y);ctx.lineTo(px1,y);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
-    if(y-lastY>15){const th=toThb(l.p),tx=l.n+'  $'+fmt(l.p,small?0:1)+(th!=null?'  ฿'+fmt(th):''),tw=ctx.measureText(tx).width;ctx.fillStyle=bg;ctx.globalAlpha=.85;ctx.fillRect(Lp+2,y-15,tw+6,14);ctx.globalAlpha=1;ctx.fillStyle=col[l.c];ctx.fillText(tx,Lp+5,y-2);lastY=y}
+    if(y-lastY>15){const th=isG()?toThb(l.p):null,tx=isG()?l.n+'  $'+fmt(l.p,small?0:1)+(th!=null?'  ฿'+fmt(th):''):l.n+'  '+fmtP(l.p),tw=ctx.measureText(tx).width;ctx.fillStyle=bg;ctx.globalAlpha=.85;ctx.fillRect(Lp+2,y-15,tw+6,14);ctx.globalAlpha=1;ctx.fillStyle=col[l.c];ctx.fillText(tx,Lp+5,y-2);lastY=y}
   }
-  const ly=Y(full[full.length-1].c);ctx.strokeStyle='#c9971c';ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(Lp,ly);ctx.lineTo(W-Rp,ly);ctx.stroke();ctx.setLineDash([]);
+  const ly=Y(full[full.length-1].c);if(!isG()){ctx.fillStyle='#c9971c';ctx.font='600 12px "IBM Plex Sans Thai",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(fmtP(full[full.length-1].c),px1+6,ly)}ctx.strokeStyle='#c9971c';ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(Lp,ly);ctx.lineTo(W-Rp,ly);ctx.stroke();ctx.setLineDash([]);
+  $('dvH').textContent=isG()?'ราคา $ / ฿':st.asset==='fng'?'ค่าดัชนี':'ราคา';
   // ---- RSI / MACD panels ----
   const clF=full.map(c=>c.c),rsF=rsiCalc(clF),mdF=macdCalc(clF),rs=rsF.slice(s0,s1),md=mdF.slice(s0,s1),
     dv=divergences(full,rsF,mdF).filter(d=>d.a>=s0&&d.i<s1).map(d=>({...d,i:d.i-s0,a:d.a-s0}));
@@ -318,18 +516,70 @@ function draw(){
   // divergence table
   const tf=st.tf,dl=dv.slice(-8).reverse();
   $('divList').innerHTML=dl.length?dl.map(d=>{const c=cs2[d.i],p=(d.type==='bull'?c.l:c.h)*r,dt=new Date(c.t).toLocaleDateString('th-TH',tf==='1M'?{month:'short',year:'2-digit'}:{day:'numeric',month:'short',year:'2-digit'});
-    return `<tr><td>${dt}</td><td class="${d.type==='bull'?'up':'dn'}">● ${d.type==='bull'?'Bullish':'Bearish'}</td><td>${d.src.join('+')}</td><td>$${fmt(p,0)} / ฿${fmt(toThb(p))}</td></tr>`}).join(''):'<tr><td colspan="4" class="k">ยังไม่พบ divergence ในช่วงนี้</td></tr>';
+    return `<tr><td>${dt}</td><td class="${d.type==='bull'?'up':'dn'}">● ${d.type==='bull'?'Bullish':'Bearish'}</td><td>${d.src.join('+')}</td><td>${isG()?'$'+fmt(p,0)+' / ฿'+fmt(toThb(p)):fmtP(p)}</td></tr>`}).join(''):'<tr><td colspan="4" class="k">ยังไม่พบ divergence ในช่วงนี้</td></tr>';
   $('vpInfo').textContent=TF[st.tf].name+' · แสดง '+st.view+' แท่ง'+(st.off?' (ย้อนไป '+st.off+' แท่ง)':'');$('zn').textContent=st.view;
 }
 
 /* ---------- Data ---------- */
 async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+function aggregate(daily,tf){
+  if(tf==='1d')return daily;const key=c=>{const d=new Date(c.t);if(tf==='1M')return d.getUTCFullYear()*12+d.getUTCMonth();
+    const day=Math.floor(c.t/864e5);if(tf==='1w')return Math.floor((day+3)/7);return Math.floor(day/3)};
+  const out=[];let cur=null,ck=null;
+  for(const c of daily){const k=key(c);if(k!==ck){cur={...c};out.push(cur);ck=k}else{cur.h=Math.max(cur.h,c.h);cur.l=Math.min(cur.l,c.l);cur.c=c.c;cur.v=(cur.v||0)+(c.v||0)}}
+  return out}
+async function loadOther(a=st.asset,tf=st.tf,fxSym=st.fxSym){
+  st.failMsg='';
+  if(a==='btc'){
+    const q=`/api/v3/klines?symbol=BTCUSDT&interval=${TF[tf].iv}&limit=${TF[tf].n}`;let d=null;
+    for(const h of['https://data-api.binance.vision','https://api.binance.com']){try{d=await getJSON(h+q);break}catch(e){}}
+    if(!d)throw new Error('โหลดข้อมูล BTC ไม่ได้');
+    return d.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));
+  }
+  if(a==='fng'){
+    if(!st.fngD||Date.now()-st.fngAt>1800e3){const j=await getJSON('https://api.alternative.me/fng/?limit=0&format=json');
+      const v=j.data.map(x=>({t:+x.timestamp*1000,v:+x.value})).sort((x,y)=>x.t-y.t);
+      st.fngD=v.map((x,i)=>{const o=i?v[i-1].v:x.v;return{t:x.t,o,c:x.v,h:Math.max(o,x.v),l:Math.min(o,x.v),v:0}});st.fngAt=Date.now()}
+    return aggregate(st.fngD,tf);
+  }
+  if(a==='fx'){
+    if(!st.fxD||Date.now()-st.fxAt2>3600e3){
+      let j=null;for(const h of['https://api.frankfurter.dev/v1','https://api.frankfurter.app']){try{j=await getJSON(h+'/1999-01-04..?symbols=USD,JPY,GBP,CAD,SEK,CHF,CNY,THB');break}catch(e){}}
+      if(!j||!j.rates)throw new Error('โหลดข้อมูลค่าเงินไม่ได้');
+      const rows=Object.keys(j.rates).sort().map(d=>{const r=j.rates[d];if(!r.USD)return null;const u=r.USD,x={t:Date.parse(d+'T00:00:00Z'),EURUSD:u,USDJPY:r.JPY/u,GBPUSD:u/r.GBP,USDCNY:r.CNY/u,USDTHB:r.THB/u};
+        if(r.JPY&&r.GBP&&r.CAD&&r.SEK&&r.CHF)x.DXY=50.14348112*Math.pow(u,-0.576)*Math.pow(r.JPY/u,0.136)*Math.pow(u/r.GBP,-0.119)*Math.pow(r.CAD/u,0.091)*Math.pow(r.SEK/u,0.042)*Math.pow(r.CHF/u,0.036);
+        return x}).filter(Boolean);
+      st.fxD=rows;st.fxAt2=Date.now()}
+    const v=st.fxD.filter(x=>isFinite(x[fxSym])).map(x=>({t:x.t,v:x[fxSym]}));
+    const daily=v.map((x,i)=>{const o=i?v[i-1].v:x.v;return{t:x.t,o,c:x.v,h:Math.max(o,x.v),l:Math.min(o,x.v),v:0}});
+    return aggregate(daily,tf);
+  }
+  if(a==='ndx'){
+    const key=$('tdKey').value.trim(),sym=$('tdSym').value.trim()||'QQQ';
+    if(!key){st.failMsg='ใส่ API key ของ Twelve Data ด้านบนก่อน';throw new Error(st.failMsg)}
+    const iv={'4h':'4h','1d':'1day','3d':'1day','1w':'1week','1M':'1month'}[tf];
+    const j=await getJSON(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=${iv}&outputsize=5000&order=ASC&apikey=${encodeURIComponent(key)}`);
+    if(j.status!=='ok'||!j.values){st.failMsg='Twelve Data: '+String(j.message||'โหลดไม่ได้').slice(0,90);throw new Error(st.failMsg)}
+    const d=j.values.map(x=>({t:Date.parse(x.datetime.length>10?x.datetime.replace(' ','T')+'Z':x.datetime+'T00:00:00Z'),o:+x.open,h:+x.high,l:+x.low,c:+x.close,v:+x.volume||0}));
+    return tf==='3d'?aggregate(d,'3d'):d;
+  }
+}
 async function loadKlines(){
-  const t=TF[st.tf],q=`/api/v3/klines?symbol=PAXGUSDT&interval=${t.iv}&limit=${t.n}`;
+  if(!isG()){try{st.kl=await loadOther();st.klFail=false}catch(e){st.klFail=true;st.kl=[];$('err').textContent+=' '+(st.failMsg||e.message||'โหลดข้อมูลไม่ได้')}st.klAt=Date.now();return}
+  try{st.kl=await loadGold(st.tf);st.klFail=false}catch(e){st.klFail=true;$('err').textContent+=' โหลดข้อมูลวอลุ่มไม่ได้'}
+  st.klAt=Date.now();
+}
+async function loadSeries(a,tf,sym){
+  const key=a+'|'+tf+'|'+(sym||''),c=(st.sc=st.sc||{})[key];
+  if(c&&Date.now()-c.t<300e3)return c.d;
+  const d=a==='gold'?await loadGold(tf):await loadOther(a,tf,sym);st.sc[key]={t:Date.now(),d};return d;
+}
+async function loadGold(tf){
+  const t=TF[tf],q=`/api/v3/klines?symbol=PAXGUSDT&interval=${t.iv}&limit=${t.n}`;
   let d=null;for(const h of['https://data-api.binance.vision','https://api.binance.com']){try{d=await getJSON(h+q);break}catch(e){}}
-  if(!d){st.klFail=true;$('err').textContent+=' โหลดข้อมูลวอลุ่มไม่ได้';return}st.klFail=false;
+  if(!d)throw new Error('โหลดข้อมูลทองไม่ได้');
   let kl=d.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));
-  if(st.tf==='1M'){
+  if(tf==='1M'){
     // ต่อประวัติราคาทองรายเดือนย้อนหลัง (ค่าเฉลี่ยรายเดือน) ตั้งแต่ปี 1971 ก่อนช่วงที่ PAXG มีข้อมูล
     try{
       if(!st.hist){const txt=await (await fetch('https://raw.githubusercontent.com/datasets/gold-prices/main/data/monthly.csv',{cache:'no-store'})).text();
@@ -341,10 +591,21 @@ async function loadKlines(){
       kl=old.concat(px);
     }catch(e){$('err').textContent+=' โหลดประวัติรายเดือนย้อนหลังไม่ได้ (แสดงเฉพาะช่วง PAXG)'}
   }
-  st.kl=kl;st.klAt=Date.now();
+  return kl;
 }
 async function tick(){
   let ok=true;$('err').textContent='';
+  if(st.asset==='home'){
+    try{const j=await getJSON('https://api.gold-api.com/price/XAU');const v=num(j.price);if(v)st.spot=v}catch(e){}
+    if(!st.fx||Date.now()-st.fxAt>30*60e3){try{const j=await getJSON('https://open.er-api.com/v6/latest/USD');const v=num(j.rates&&j.rates.THB);if(v){st.fx=v;st.fxAt=Date.now()}}catch(e){}}
+    if(!st.homeAt||Date.now()-st.homeAt>300e3){renderHome();await loadHome()}
+    renderHome();$('dot').className='dot live';$('status').textContent='Live';$('upd').textContent='อัปเดต '+new Date().toLocaleTimeString('th-TH')+' · ภาพรวมรีเฟรชทุก 5 นาที';return}
+  if(!isG()){
+    if(!st.fx||Date.now()-st.fxAt>30*60e3){try{const j=await getJSON('https://open.er-api.com/v6/latest/USD');const v=num(j.rates&&j.rates.THB);if(v){st.fx=v;st.fxAt=Date.now()}}catch(e){}}
+    if(st.asset==='btc'){try{const j=await getJSON('https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT');st.live=num(j.price)}catch(e){}}
+    if(Date.now()-st.klAt>(AS[st.asset].every||60e3))await loadKlines();
+    const ok=!st.klFail;$('dot').className='dot'+(ok?' live':'');$('status').textContent=ok?'Live':'โหลดข้อมูลไม่ได้';
+    $('upd').textContent='อัปเดต '+new Date().toLocaleTimeString('th-TH');render();return}
   try{const j=await getJSON('https://api.gold-api.com/price/XAU');const v=num(j.price);if(v)st.spot=v;else throw 0}catch(e){ok=false;$('err').textContent='ดึง Spot ไม่ได้ ใช้ราคา PAXG แทน หรือใส่ Spot เองในช่องตั้งค่า '}
   if(!st.fx||Date.now()-st.fxAt>30*60e3){try{const j=await getJSON('https://open.er-api.com/v6/latest/USD');const v=num(j.rates&&j.rates.THB);if(v){st.fx=v;st.fxAt=Date.now()}}catch(e){ok=false;$('err').textContent+='ดึงค่าเงินไม่ได้ ใส่ USD/THB เองได้'}}
   if(Date.now()-st.klAt>60e3)await loadKlines();
@@ -362,13 +623,31 @@ $('zIn').addEventListener('click',()=>zoom(1/1.4));$('zOut').addEventListener('c
 $('zR').addEventListener('click',()=>{st.view=null;st.off=0;render()});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15)},{passive:false});
 const ptr=new Map();let g0=null;
-const plotW=()=>{const W=cv.clientWidth;return W-8-Math.round(W*(W<520?.26:.22))-6-(W<520?50:66)};
+const plotW=()=>{const W=cv.clientWidth;return W-8-vpw(W)-6-(W<520?50:66)};
 cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,{x:e.clientX});cv.setPointerCapture(e.pointerId);g0=null});
 cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId)||!st.kl.length)return;ptr.get(e.pointerId).x=e.clientX;const ps=[...ptr.values()];
   if(ps.length>=2){const d=Math.abs(ps[0].x-ps[1].x)||1;if(!g0||g0.mode!=='z')g0={mode:'z',d,v:st.view};st.view=g0.v*g0.d/d;render()}
   else{if(!g0||g0.mode!=='p')g0={mode:'p',x:e.clientX,o:st.off};const cw=plotW()/st.view;st.off=g0.o+(e.clientX-g0.x)/cw;render()}});
 const up=e=>{ptr.delete(e.pointerId);g0=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+function applyAsset(){
+  const A=AS[st.asset];document.body.classList.toggle('xa',!isG());document.body.classList.toggle('home',st.asset==='home');setOn($('asset'),'a',st.asset);
+  if(st.asset==='home'){$('ttl').textContent=A.title;document.title='สรุปตลาด · Realtime';return}
+  $('ttl').textContent=A.title;document.title=A.name+' · Realtime';
+  $('chTitle').textContent=isG()?'กราฟแท่งเทียน + Volume Profile + RSI/MACD':(st.asset==='fng'?'กราฟดัชนี':'กราฟแท่งเทียน')+' + RSI/MACD';
+  $('fxBox').style.display=st.asset==='fx'?'':'none';setOn($('fxSym'),'s',st.fxSym);
+  $('oxName').textContent=st.asset==='fx'?FXN[st.fxSym]:st.asset==='fng'?'ค่าดัชนีล่าสุด (0 = กลัวสุด, 100 = โลภสุด)':st.asset==='btc'?'BTC/USDT':'Nasdaq-100 ผ่าน '+($('tdSym').value.trim().toUpperCase()||'QQQ');
+  $('tdBox').style.display=st.asset==='ndx'?'':'none';$('tdBox').open=!$('tdKey').value.trim();
+  $('logB').style.display=st.asset==='fng'?'none':'';
+  [...$('tf').children].forEach(b=>b.style.display=A.tfs.includes(b.dataset.tf)?'':'none');
+  if(!A.tfs.includes(st.tf))st.tf='1d';setOn($('tf'),'tf',st.tf);
+  $('srcNote').textContent=isG()?'':st.asset==='fx'?' · ค่าเงินจากอัตราอ้างอิงรายวันของ ECB ผ่าน frankfurter.dev ตั้งแต่ปี 1999 (ไม่มีราคาระหว่างวัน แท่งเทียนจึงไม่มีไส้)':st.asset==='btc'?' · ข้อมูล BTC/USDT จาก Binance (ตั้งแต่ปี 2017)':st.asset==='fng'?' · ข้อมูลจาก alternative.me (Crypto Fear & Greed ตั้งแต่ ก.พ. 2018) แท่ง 3D/1W/1M รวมจากค่ารายวัน · แถบแดง = ต่ำกว่า 25 กลัวสุดขีด · แถบเขียว = เกิน 75 โลภสุดขีด':' · ข้อมูลจาก Twelve Data แท่ง 3D รวมจากรายวัน';
+}
+async function switchAsset(a){st.asset=a;st.kl=[];st.vp=null;st.view=null;st.off=0;st.klAt=0;st.live=null;st.klFail=false;$('err').textContent='';applyAsset();save();try{history.replaceState(null,'','#'+a)}catch(e){}render();await tick()}
+$('asset').addEventListener('click',e=>{const b=e.target.closest('button');if(b)switchAsset(b.dataset.a)});
+$('fxSym').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.fxSym=b.dataset.s;save();switchAsset('fx')});
+$('tdGo').addEventListener('click',()=>{save();switchAsset('ndx')});
+applyAsset();
 setOn($('tf'),'tf',st.tf);setOn($('unitT'),'u',st.u);$('logB').classList.toggle('on',!!st.log);
 $('tf').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;st.tf=b.dataset.tf;st.view=null;st.off=0;setOn($('tf'),'tf',st.tf);save();st.kl=[];st.vp=null;render();await loadKlines();render()});
 $('logB').addEventListener('click',()=>{st.log=!st.log;$('logB').classList.toggle('on',st.log);save();draw()});
