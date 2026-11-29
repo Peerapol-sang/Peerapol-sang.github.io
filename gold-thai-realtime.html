@@ -84,14 +84,15 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
     <div class="row">
       <h2>กราฟแท่งเทียน + Volume Profile + RSI/MACD</h2>
       <div class="tabs" id="tf">
-        <button data-tf="1d" class="on">1D</button><button data-tf="3d">3D</button><button data-tf="1w">1W</button><button data-tf="1M">1M</button>
+        <button data-tf="4h">4H</button><button data-tf="1d" class="on">1D</button><button data-tf="3d">3D</button><button data-tf="1w">1W</button><button data-tf="1M">1M</button>
       </div>
     </div>
     <div class="row mt">
       <div class="tabs" id="unitT"><button data-u="thb" class="on">฿/บาททองคำ</button><button data-u="usd">USD/oz</button></div>
       <span class="k" id="vpInfo"></span>
     </div>
-    <div class="fig"><canvas id="cv"></canvas></div><i id="cMut" style="color:var(--mut)"></i><i id="cLine" style="color:var(--line)"></i><i id="cBg" style="color:var(--card)"></i>
+    <div class="row mt zoom"><div class="tabs"><button id="zOut" aria-label="ซูมออก">－ ซูมออก</button><button id="zIn" aria-label="ซูมเข้า">＋ ซูมเข้า</button><button id="zR">ล่าสุด</button></div><span class="k"><b id="zn">–</b> แท่ง · ถ่างสองนิ้วเพื่อซูม · ลากซ้าย-ขวาเพื่อเลื่อน</span></div>
+    <div class="fig"><canvas id="cv" style="touch-action:pan-y"></canvas></div><i id="cMut" style="color:var(--mut)"></i><i id="cLine" style="color:var(--line)"></i><i id="cBg" style="color:var(--card)"></i>
     <p class="note"><span style="color:var(--dn)">━ แนวต้าน</span> · <span style="color:var(--up)">━ แนวรับ</span> · <span style="color:var(--gold2)">━ POC</span> (ราคาที่ซื้อขายหนาแน่นที่สุด) · แถบสีทอง = Value Area 70% · <span style="color:var(--up)">● Bullish divergence</span> · <span style="color:var(--dn)">● Bearish divergence</span></p>
     <h2 class="mt" style="font-size:16px">สัญญาณ Divergence ล่าสุด</h2>
     <table class="mt"><thead><tr><th>วันที่แท่ง</th><th>ประเภท</th><th>จาก</th><th>ราคา $ / ฿</th></tr></thead><tbody id="divList"></tbody></table>
@@ -142,8 +143,9 @@ tr.now td{background:light-dark(#fbf4e0,#241e0f);font-weight:600}
 {
 const $=id=>document.getElementById(id);
 const G_BAHT=15.244,G_ORN=15.16,G_OZ=31.1035,PUR=0.965,K=G_BAHT/G_OZ*PUR;
-const TF={'1d':{iv:'1d',n:180,name:'แท่ง 1 วัน'},'3d':{iv:'3d',n:120,name:'แท่ง 3 วัน'},'1w':{iv:'1w',n:156,name:'แท่ง 1 สัปดาห์'},'1M':{iv:'1M',n:100,name:'แท่ง 1 เดือน'}};
-const st={spot:null,fx:null,fxAt:0,first:null,tf:'1d',u:'thb',kl:[],vp:null,timer:null,klAt:0};
+const TF={'4h':{iv:'4h',n:1000,def:180,name:'แท่ง 4 ชั่วโมง'},'1d':{iv:'1d',n:1000,def:180,name:'แท่ง 1 วัน'},'3d':{iv:'3d',n:700,def:120,name:'แท่ง 3 วัน'},'1w':{iv:'1w',n:400,def:156,name:'แท่ง 1 สัปดาห์'},'1M':{iv:'1M',n:150,def:80,name:'แท่ง 1 เดือน'}};
+const st={spot:null,fx:null,fxAt:0,first:null,tf:'1d',u:'thb',kl:[],vp:null,timer:null,klAt:0,view:null,off:0};
+const vr=()=>{const n=st.kl.length,v=Math.round(Math.min(Math.max(st.view||TF[st.tf].def,20),n)),o=Math.round(Math.min(Math.max(st.off,0),n-v));st.view=v;st.off=o;return[n-o-v,n-o]};
 const keys=['prem','spread','labor','ornCut','iv','rnd'];
 try{const s=JSON.parse(localStorage.getItem('goldth2')||'{}');keys.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(s.tf)st.tf=s.tf;if(s.u)st.u=s.u}catch(e){}
 const save=()=>{try{const o={tf:st.tf,u:st.u};keys.forEach(k=>o[k]=$(k).value);localStorage.setItem('goldth2',JSON.stringify(o))}catch(e){}};
@@ -162,6 +164,7 @@ function prices(){
 }
 function chg(el,now,base,d){if(base==null){el.textContent='';return}const x=now-base;el.className='chg '+(x>=0?'up':'dn');el.textContent=(x>=0?'▲ +':'▼ ')+fmt(x,d)+' ('+(x>=0?'+':'')+(x/base*100).toFixed(2)+'%)'}
 function render(){
+  if(st.kl.length>=20){const[a,b]=vr();st.vp=buildVP(st.kl.slice(a,b))}
   const p=prices();
   if(p){
     $('barSell').textContent=fmt(p.barSell)+' ฿';$('barBuy').textContent=fmt(p.barBuy)+' ฿';
@@ -251,8 +254,9 @@ function draw(){
   const r=ratio(),conv=v=>st.u==='usd'?v*r:(toThb(v*r)??v*r);
   const small=W<520,Lp=small?50:66,VPW=Math.round(W*(small?.26:.22)),Rp=8,T=10,B=24,px1=W-Rp-VPW-6;
   const PB=Math.round(H*.56),gap=14,RH=Math.round((H-B-PB-2*gap)/2),R0=PB+gap,M0=R0+RH+gap;
-  const cs2=kl.map(c=>({...c}));const live=curSpot();
-  if(live){const lc=cs2[cs2.length-1],v=live/r;lc.c=v;lc.h=Math.max(lc.h,v);lc.l=Math.min(lc.l,v)}
+  const full=kl.map(c=>({...c}));const live=curSpot();
+  if(live){const lc=full[full.length-1],v=live/r;lc.c=v;lc.h=Math.max(lc.h,v);lc.l=Math.min(lc.l,v)}
+  const[s0,s1]=vr(),cs2=full.slice(s0,s1);
   let mn=vp.lo,mx=vp.hi;for(const c of cs2){mn=Math.min(mn,c.l);mx=Math.max(mx,c.h)}
   const pad=(mx-mn)*.04;mn-=pad;mx+=pad;
   const nC=cs2.length,cw=(px1-Lp)/nC,Y=v=>T+(PB-T)*(1-(v-mn)/(mx-mn)),Xi=i=>Lp+cw*(i+.5);
@@ -261,7 +265,7 @@ function draw(){
   for(let i=0;i<=5;i++){const v=mn+(mx-mn)*i/5,y=Y(v);ctx.beginPath();ctx.moveTo(Lp,y);ctx.lineTo(W-Rp,y);ctx.stroke();ctx.fillStyle=mut;ctx.textAlign='right';ctx.fillText((st.u==='usd'?'$':'฿')+fmt(conv(v)),Lp-6,y);
     if(i>0&&i<5){const a=alt(v);if(a!=null){ctx.textAlign='left';ctx.fillStyle=mut;ctx.fillText((st.u==='usd'?'฿':'$')+fmt(a),W-Rp-VPW+2,y-8)}}}
   ctx.textAlign='center';ctx.textBaseline='top';const nT=small?2:4;
-  for(let i=0;i<=nT;i++){const ci=Math.round((nC-1)*i/nT),d=new Date(cs2[ci].t);const lab=d.toLocaleDateString('th-TH',st.tf==='1d'?{day:'numeric',month:'short'}:st.tf==='1M'?{year:'numeric'}:{month:'short',year:'2-digit'});ctx.fillText(lab,Math.min(Math.max(Xi(ci),Lp+24),px1-24),H-B+6)}
+  for(let i=0;i<=nT;i++){const ci=Math.round((nC-1)*i/nT),d=new Date(cs2[ci].t);const lab=d.toLocaleDateString('th-TH',st.tf==='4h'||st.tf==='1d'?{day:'numeric',month:'short'}:st.tf==='1M'?{year:'numeric'}:{month:'short',year:'2-digit'});ctx.fillText(lab,Math.min(Math.max(Xi(ci),Lp+24),px1-24),H-B+6)}
   // volume profile bars
   const bh=(PB-T)*vp.step/(mx-mn);
   vp.bins.forEach((v,i)=>{const y=Y(vp.lo+(i+1)*vp.step),w=VPW*v/vp.max;
@@ -280,9 +284,10 @@ function draw(){
     ctx.globalAlpha=.8;ctx.beginPath();ctx.moveTo(Lp,y);ctx.lineTo(px1,y);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
     if(y-lastY>15){const th=toThb(l.p),tx=l.n+'  $'+fmt(l.p,small?0:1)+(th!=null?'  ฿'+fmt(th):''),tw=ctx.measureText(tx).width;ctx.fillStyle=bg;ctx.globalAlpha=.85;ctx.fillRect(Lp+2,y-15,tw+6,14);ctx.globalAlpha=1;ctx.fillStyle=col[l.c];ctx.fillText(tx,Lp+5,y-2);lastY=y}
   }
-  const lc=cs2[nC-1],ly=Y(lc.c);ctx.strokeStyle='#c9971c';ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(Lp,ly);ctx.lineTo(W-Rp,ly);ctx.stroke();ctx.setLineDash([]);
+  const ly=Y(full[full.length-1].c);ctx.strokeStyle='#c9971c';ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(Lp,ly);ctx.lineTo(W-Rp,ly);ctx.stroke();ctx.setLineDash([]);
   // ---- RSI / MACD panels ----
-  const cl=cs2.map(c=>c.c),rs=rsiCalc(cl),md=macdCalc(cl),dv=divergences(cs2,rs,md);
+  const clF=full.map(c=>c.c),rsF=rsiCalc(clF),mdF=macdCalc(clF),rs=rsF.slice(s0,s1),md=mdF.slice(s0,s1),
+    dv=divergences(full,rsF,mdF).filter(d=>d.a>=s0&&d.i<s1).map(d=>({...d,i:d.i-s0,a:d.a-s0}));
   ctx.font='12px "IBM Plex Sans Thai",sans-serif';ctx.lineWidth=1;
   const panel=(y0,h,title,val)=>{ctx.strokeStyle=line;ctx.strokeRect(Lp,y0,px1-Lp,h);ctx.fillStyle=mut;ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(title,px1+8,y0+2);ctx.font='600 13px "IBM Plex Sans Thai",sans-serif';ctx.fillStyle=getComputedStyle(document.body).color;ctx.fillText(val,px1+8,y0+20);ctx.font='12px "IBM Plex Sans Thai",sans-serif'};
   const lineOf=(arr,Yf,color,w=1.5)=>{ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();let st0=false;arr.forEach((v,i)=>{if(v==null)return;st0?ctx.lineTo(Xi(i),Yf(v)):ctx.moveTo(Xi(i),Yf(v));st0=true});ctx.stroke()};
@@ -314,7 +319,7 @@ function draw(){
   const tf=st.tf,dl=dv.slice(-8).reverse();
   $('divList').innerHTML=dl.length?dl.map(d=>{const c=cs2[d.i],p=(d.type==='bull'?c.l:c.h)*r,dt=new Date(c.t).toLocaleDateString('th-TH',tf==='1M'?{month:'short',year:'2-digit'}:{day:'numeric',month:'short',year:'2-digit'});
     return `<tr><td>${dt}</td><td class="${d.type==='bull'?'up':'dn'}">● ${d.type==='bull'?'Bullish':'Bearish'}</td><td>${d.src.join('+')}</td><td>$${fmt(p,0)} / ฿${fmt(toThb(p))}</td></tr>`}).join(''):'<tr><td colspan="4" class="k">ยังไม่พบ divergence ในช่วงนี้</td></tr>';
-  $('vpInfo').textContent=TF[st.tf].name+' · '+kl.length+' แท่งล่าสุด';
+  $('vpInfo').textContent=TF[st.tf].name+' · แสดง '+st.view+' แท่ง'+(st.off?' (ย้อนไป '+st.off+' แท่ง)':'');$('zn').textContent=st.view;
 }
 
 /* ---------- Data ---------- */
@@ -323,7 +328,7 @@ async function loadKlines(){
   const t=TF[st.tf],q=`/api/v3/klines?symbol=PAXGUSDT&interval=${t.iv}&limit=${t.n}`;
   let d=null;for(const h of['https://data-api.binance.vision','https://api.binance.com']){try{d=await getJSON(h+q);break}catch(e){}}
   if(!d){st.klFail=true;$('err').textContent+=' โหลดข้อมูลวอลุ่มไม่ได้';return}st.klFail=false;
-  st.kl=d.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));st.vp=buildVP(st.kl);st.klAt=Date.now();
+  st.kl=d.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));st.klAt=Date.now();
 }
 async function tick(){
   let ok=true;$('err').textContent='';
@@ -338,8 +343,21 @@ function restart(){clearInterval(st.timer);st.timer=setInterval(tick,(+$('iv').v
 function setOn(box,attr,val){[...box.children].forEach(b=>b.classList.toggle('on',b.dataset[attr]===val))}
 
 const ro=new ResizeObserver(draw);ro.observe(cv);
+/* ---------- Zoom / Pan ---------- */
+const zoom=f=>{if(!st.kl.length)return;st.view=(st.view||TF[st.tf].def)*f;render()};
+$('zIn').addEventListener('click',()=>zoom(1/1.4));$('zOut').addEventListener('click',()=>zoom(1.4));
+$('zR').addEventListener('click',()=>{st.view=null;st.off=0;render()});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15)},{passive:false});
+const ptr=new Map();let g0=null;
+const plotW=()=>{const W=cv.clientWidth;return W-8-Math.round(W*(W<520?.26:.22))-6-(W<520?50:66)};
+cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,{x:e.clientX});cv.setPointerCapture(e.pointerId);g0=null});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId)||!st.kl.length)return;ptr.get(e.pointerId).x=e.clientX;const ps=[...ptr.values()];
+  if(ps.length>=2){const d=Math.abs(ps[0].x-ps[1].x)||1;if(!g0||g0.mode!=='z')g0={mode:'z',d,v:st.view};st.view=g0.v*g0.d/d;render()}
+  else{if(!g0||g0.mode!=='p')g0={mode:'p',x:e.clientX,o:st.off};const cw=plotW()/st.view;st.off=g0.o+(e.clientX-g0.x)/cw;render()}});
+const up=e=>{ptr.delete(e.pointerId);g0=null};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 setOn($('tf'),'tf',st.tf);setOn($('unitT'),'u',st.u);
-$('tf').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;st.tf=b.dataset.tf;setOn($('tf'),'tf',st.tf);save();st.kl=[];st.vp=null;render();await loadKlines();render()});
+$('tf').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;st.tf=b.dataset.tf;st.view=null;st.off=0;setOn($('tf'),'tf',st.tf);save();st.kl=[];st.vp=null;render();await loadKlines();render()});
 $('unitT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.u=b.dataset.u;setOn($('unitT'),'u',st.u);save();draw()});
 ['prem','spread','labor','ornCut','fxMan','spotMan','rnd'].forEach(k=>$(k).addEventListener('input',()=>{save();render()}));
 ['wt','unit','kind'].forEach(k=>$(k).addEventListener('input',()=>calc()));
