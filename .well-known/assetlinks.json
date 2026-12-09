@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.peerapol_sang.weldstudio",
+        "sha256_cert_fingerprints": ["61:DB:2B:5B:F0:C1:66:A7:A3:BA:FB:00:27:04:1B:F1:8B:0C:69:F2:BA:2C:F4:6A:6D:EC:C3:29:1E:22:07:41"]
+      }
+    }]
