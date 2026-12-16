@@ -803,10 +803,10 @@ function drawHist(){const H=S.hist;const el=$('#t-hist');
 const SIMU={
  pick:['เลือกชุดสอบ','Choose a test','စာမေးပွဲ ရွေး'],
  t3F:['สอบ 1 — เชื่อมขึ้น (3F) รอยต่อตัวที','Test 1 — Vertical-up (3F) T-joint','စာမေးပွဲ ၁ — အပေါ်တက်ဆော် (3F) T-joint'],
- t4F:['สอบ 2 — เหนือศีรษะ (4F) ตัวทีหลายตัว','Test 2 — Overhead (4F) multiple T-joints','စာမေးပွဲ ၂ — ခေါင်းပေါ် (4F) T-joint အများ'],
+ t4F:['สอบ 2 — เหนือศีรษะ (4F) รอยต่อตัวที','Test 2 — Overhead (4F) T-joint','စာမေးပွဲ ၂ — ခေါင်းပေါ် (4F) T-joint'],
  d3F:['แผ่น SS400 หนา 10 มม. 2 แผ่น ตั้งเป็นรูปตัวที แนวเชื่อมตั้งฉาก เชื่อมจากล่างขึ้นบน','Two SS400 10 mm plates set as a T, seam vertical, weld bottom to top','SS400 10 mm ပြား ၂ ခု T ပုံ၊ ဂဟေကြောင်း ဒေါင်လိုက်၊ အောက်မှအပေါ်'],
- d4F:['แผ่นฐาน SS400 10 มม. อยู่เหนือศีรษะ มีแผ่นตั้งห้อยลงหลายตัว เชื่อมฟิลเลทสองข้างของแต่ละตัว','SS400 10 mm base plate overhead with several webs hanging down; fillet both sides of each','SS400 10 mm ပြားကို ခေါင်းပေါ်ထား၊ အောက်တွဲပြား အများ၊ တစ်ခုချင်း နှစ်ဖက် fillet'],
- spec:['ข้อกำหนด','Specification','သတ်မှတ်ချက်'],mat:['วัสดุ','Material','ပစ္စည်း'],legT:['ขาเชื่อมที่กำหนด z (มม.)','Required leg z (mm)','လိုအပ်သော leg z (mm)'],len:['ความยาวแนว (มม.)','Seam length (mm)','ကြောင်းအရှည် (mm)'],nT:['จำนวนตัวที','Number of T pieces','T အရေအတွက်'],
+ d4F:['แผ่น SS400 หนา 10 มม. 2 แผ่น ประกอบตัวทีกลับหัว แผ่นฐานอยู่เหนือศีรษะ แผ่นตั้งห้อยลง เชื่อมฟิลเลทที่มุมจากด้านล่าง ส่ายหัวซิกแซก','Two SS400 10 mm plates as an upside-down T: base plate overhead, web hanging down; fillet the corner from below with a zig-zag weave','SS400 10 mm ပြား ၂ ခု T ပြောင်းပြန်: အောက်ခံပြား ခေါင်းပေါ်၊ ထောင်ပြား အောက်တွဲ; ထောင့်ကို အောက်မှ ဇစ်ဇက်ယမ်း fillet'],
+ sides:['เชื่อมด้าน','Weld sides','ဆော်မည့်ဘက်'],side1:['ด้านเดียว','One side','တစ်ဖက်'],side2:['สองด้าน','Both sides','နှစ်ဖက်'],guide:['เส้นนำส่ายหัว','weave guide','ယမ်းလမ်းညွှန်'],spec:['ข้อกำหนด','Specification','သတ်မှတ်ချက်'],mat:['วัสดุ','Material','ပစ္စည်း'],legT:['ขาเชื่อมที่กำหนด z (มม.)','Required leg z (mm)','လိုအပ်သော leg z (mm)'],len:['ความยาวแนว (มม.)','Seam length (mm)','ကြောင်းအရှည် (mm)'],nT:['จำนวนตัวที','Number of T pieces','T အရေအတွက်'],
  std:['เกณฑ์ตรวจ','Acceptance','လက်ခံစံ'],mode:['โหมด','Mode','မုဒ်'],mPrac:['ฝึก (มีตัวช่วย)','Practice (with guides)','လေ့ကျင့် (အကူပါ)'],mExam:['สอบจริง (ไม่มีตัวช่วย)','Exam (no guides)','စာမေးပွဲ (အကူမပါ)'],
  speedF:['ความเร็วจำลอง','Simulation speed','Sim အမြန်'],begin:['เริ่ม →','Start →','စတင် →'],
  s1:['1 เตรียมงาน','1 Preparation','၁ ပြင်ဆင်'],s2:['2 ตั้งเครื่อง','2 Machine setup','၂ စက်ညှိ'],s3:['3 เชื่อม','3 Weld','၃ ဂဟေ'],s4:['4 ตรวจผล','4 Inspection','၄ စစ်ဆေး'],
@@ -816,7 +816,7 @@ const SIMU={
  next:['ถัดไป →','Next →','ရှေ့ →'],back:['← ย้อน','← Back','← နောက်'],
  how:['กดค้างบนภาพเพื่อจุดอาร์ก ลากไปตามแนวเชื่อม ส่ายหัวได้ ปล่อย = หยุดอาร์ก','Press and hold on the picture to strike the arc, drag along the seam, weave if needed; release = arc off','ပုံပေါ် ဖိထား၍ arc စ၊ ဂဟေကြောင်းအတိုင်း ဆွဲ၊ လိုလျှင် ယမ်း၊ လွှတ် = arc ပိတ်'],
  how3F:['เริ่มจากล่าง ลากขึ้นบน (เชื่อมขึ้น) — แนวขา 8 มม. ต้องส่ายหัวเป็นสามเหลี่ยม/ซิกแซก และหยุดค้างที่ขอบ','Start at the bottom and drag upward — an 8 mm leg needs a triangle/zig-zag weave with a pause at each toe','အောက်မှ အပေါ်ဆွဲ — leg 8 mm အတွက် တြိဂံ/ဇစ်ဇက် ယမ်း၍ toe တွင် ခဏရပ်'],
- how4F:['เชื่อมจากซ้ายไปขวา แนวตรง (stringer) ไม่ส่ายหัวมาก — ขาใหญ่ให้เชื่อมหลายแนว แนวแรกที่ราก แล้วชิดแผ่นบน/แผ่นตั้ง','Weld left to right with straight stringers, little weave — for a larger leg run several passes: root first, then against each plate','ဘယ်မှညာ stringer ဖြောင့်၊ ယမ်းနည်း — leg ကြီးလျှင် ကြောင်းများ: root အရင်၊ ပြီးမှ ပြားတစ်ဖက်စီ'],
+ how4F:['เชื่อมจากซ้ายไปขวาตามแนวมุม ส่ายหัวซิกแซกเล็กๆ (ไม่เกิน ±2.5 มม.) หยุดสั้นๆ ที่ขอบ — ถ้าขาใหญ่กว่า 6 มม. ให้เชื่อมหลายชั้น','Weld left to right along the corner with a small zig-zag weave (within ±2.5 mm), brief pause at each toe — legs over 6 mm need more than one pass','ဘယ်မှညာ ထောင့်အတိုင်း ဇစ်ဇက်သေး (±2.5 mm အတွင်း) ယမ်း၍ toe တွင် ခဏရပ် — leg 6 mm ကျော်လျှင် pass များ'],
  wa:['มุมหัวเชื่อม (Work angle)','Work angle','Work angle'],ta:['มุมเดิน (+ดัน / −ลาก)','Travel angle (+push / −drag)','Travel angle (+push / −drag)'],
  seam:['แนว','Seam','ကြောင်း'],pass:['ชั้นที่','Pass','Pass'],newPass:['＋ เชื่อมทับอีกชั้น','＋ Add a pass','＋ Pass ထပ်'],resetSeam:['ล้างแนวนี้','Clear this seam','ဤကြောင်း ဖျက်'],nextSeam:['แนวถัดไป →','Next seam →','နောက်ကြောင်း →'],inspect:['ตรวจผล →','Inspect →','စစ်ဆေး →'],
  confInspect:['ยังมีแนวที่ยังไม่เชื่อม — ตรวจผลเลยหรือไม่?','Some seams are not welded yet — inspect anyway?','မဆော်ရသေးသော ကြောင်းရှိ — စစ်မလား?'],
@@ -835,14 +835,15 @@ const SIMU={
 };
 const st_=k=>L(SIMU[k]);
 const PREP=[[1,['สวมหน้ากากเชื่อม ถุงมือหนัง เสื้อแขนยาว รองเท้านิรภัย','Wear helmet, leather gloves, long sleeves, safety shoes','မျက်နှာဖုံး၊ သားရေလက်အိတ်၊ လက်ရှည်၊ ဘေးကင်းဖိနပ် ဝတ်']],[1,['ทำความสะอาดแนวเชื่อม (สนิม น้ำมัน สี)','Clean the joint (rust, oil, paint)','Joint သန့်ရှင်း (သံချေး, ဆီ, ဆေး)']],[1,['จับฉากและ tack ที่ปลายทั้งสองข้าง','Check squareness and tack both ends','ထောင့်မှန်စစ်၍ အစွန်းနှစ်ဖက် tack']],[1,['ติดสายดินบนชิ้นงานใกล้แนวเชื่อม','Attach the ground clamp on the work near the seam','Ground clamp ကို ဂဟေကြောင်းနီး ညှပ်']],[1,['เปิดแก๊สและตรวจปริมาณที่โฟลว์มิเตอร์','Open gas and check flow at the flowmeter','ဓာတ်ငွေ့ဖွင့်၍ flowmeter စစ်']],[1,['ตรวจหัวทิป/นอซเซิล ไม่มีสะเก็ดอุด','Check tip/nozzle free of spatter','Tip/nozzle မီးပွားမပိတ် စစ်']],[0,['ถอดหน้ากากออกเพื่อมองแนวให้ชัดตอนจุดอาร์ก','Lift the helmet to see better when striking the arc','arc စချိန် ပိုမြင်ရန် မျက်နှာဖုံး မ']],[0,['ติดสายดินกับถังแก๊ส','Clamp the ground to the gas cylinder','Ground ကို ဓာတ်ငွေ့ဘူးတွင် ညှပ်']],[0,['ปิดแก๊สเพื่อประหยัด เพราะใช้ลวดตัน','Turn the gas off to save it (solid wire)','solid ဝါယာဖြစ်၍ ဓာတ်ငွေ့ ပိတ်']]];
-const TESTS={'3F':{pos:'VU',leg:8,len:200,nT:1},'4F':{pos:'OH',leg:6,len:200,nT:3}};
+const TESTS={'3F':{pos:'VU',leg:8,len:200,nT:1},'4F':{pos:'OH',leg:6,len:200,nT:1}};
 let SM={step:0};
 const WFSF={0.8:2.3,0.9:1.85,1:1.45,1.2:1,1.4:0.74,1.6:0.57};
+function simTarget(){const c=SM.cfg,s=SM.set;const p={I:s.A,wire:s.wire};const pos=TESTS[c.test].pos;const np=pos==='VU'?(c.leg<=8?1:2):(c.leg<=6?1:Math.ceil((c.leg/6)**2));const rate=rateMm3s(p)*60;return {np,v:rate/(c.leg*c.leg/2/np)}}
 function simRec(){const c=SM.cfg;try{return WC.rec({m:SM.set.m,gas:SM.set.gas,joint:'fillet',pos:TESTS[c.test].pos,t:10,leg:c.leg,wire:SM.set.wire})}catch(e){return null}}
-function seamsFor(c){if(c.test==='3F')return [{id:'A',side:1}];const a=[];for(let i=1;i<=c.nT;i++){a.push({id:'T'+i+'-L',side:-1});a.push({id:'T'+i+'-R',side:1})}return a}
+function seamsFor(c){if(c.test==='3F')return [{id:'A',side:1}];const a=[];for(let i=1;i<=c.nT;i++){const p=c.nT>1?'T'+i:'';if(c.both){a.push({id:(p?p+'-':'')+'L',side:-1});a.push({id:(p?p+'-':'')+'R',side:1})}else a.push({id:p||'A',side:1})}return a}
 function newSeam(c){return {passes:[],strikes:[],wander:0}}
 function newPass(c){const n=c.len+1;return {area:new Float32Array(n),time:new Float32Array(n),sx:new Float32Array(n),sxx:new Float32Array(n),xmin:new Float32Array(n).fill(99),xmax:new Float32Array(n).fill(-99),wa:new Float32Array(n),ta:new Float32Array(n),ct:new Float32Array(n),segs:[],I:SM.set.A,V:SM.set.V,F:SM.set.F,crater:SM.set.cr,wire:SM.set.wire}}
-function simStart(test){const T=TESTS[test];G={};SM={step:0,cfg:{test,leg:T.leg,len:T.len,nT:T.nT,std:'iso',mode:'prac',k:3},prep:new Set(),set:{m:'rx1',wire:1.2,gas:'co2',A:150,V:20,F:15,ctwd:15,cr:false},ang:{wa:45,ta:10},cur:0,t0:Date.now()};
+function simStart(test){const T=TESTS[test];G={};SM={step:0,cfg:{test,leg:T.leg,len:T.len,nT:T.nT,both:false,std:'iso',mode:'prac',k:3},prep:new Set(),set:{m:'rx1',wire:1.2,gas:'co2',A:150,V:20,F:15,ctwd:15,cr:false},ang:{wa:45,ta:10},cur:0,t0:Date.now()};
  const r=simRec();if(r){SM.set.ctwd=r.tip>20?20:r.tip}SM.seams=seamsFor(SM.cfg).map(()=>newSeam());drawSim()}
 /* ---------- physics per cell ---------- */
 function rateMm3s(p){const d=p.wire,ar=Math.PI*d*d/4;const wfs=Math.pow(p.I/100,1.45)*1.95*(WFSF[d]||1);return ar*wfs*1000/60*0.92}
@@ -853,11 +854,11 @@ function cellPass(p,i,rec,pos){const a=p.area[i];if(a<0.4)return null;const t=p.
  return {a,v,e,half,D,ctwd,wa,ta,Ie,Wb,Wf,lo:e-Wf/2,hi:e+Wf/2,I:p.I,V:p.V,F:p.F}}
 function rnd(seed){let x=Math.sin(seed*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function evalSeam(si){const c=SM.cfg,sm=SM.seams[si],rec=simRec(),pos=TESTS[c.test].pos;const N=c.len+1;const out=[];
- const Arec=rec?rec.A:160,Vrec=rec?rec.V:22,vrec=(rec?rec.S:20)*10,gLo=rec?rec.gLo:15,gHi=rec?rec.gHi:20,Alo=rec?rec.Alo:Arec-10,Ahi=rec?rec.Ahi:Arec+10;
+ const Arec=rec?rec.A:160,Vrec=rec?rec.V:22,vrec=simTarget().v,gLo=rec?rec.gLo:15,gHi=rec?rec.gHi:20,Alo=rec?rec.Alo:Arec-10,Ahi=rec?rec.Ahi:Arec+10;
  for(let i=0;i<N;i++){let tot=0,lo=99,hi=-99,last=null,fl={},firstE=null;const pc=[];
   sm.passes.forEach((p,pi)=>{const q=cellPass(p,i,rec,pos);if(!q)return;pc.push(q);tot+=q.a;lo=Math.min(lo,q.lo);hi=Math.max(hi,q.hi);last=q;if(firstE===null)firstE=q;
    // per-pass defects
-   const PI=q.a*Math.pow(q.Ie/Arec,1.3);let limit=pos==='VU'?(34+(q.half>1.8?7:0)):(15-Math.min(5,q.half*1.4));if(PI>limit)fl.sag=Math.max(fl.sag||0,PI/limit-1);
+   const PI=q.a*Math.pow(q.Ie/Arec,1.3);let limit=pos==='VU'?(34+(q.half>1.8?7:0)):(20-Math.max(0,q.half-2.5)*1.6);if(PI>limit)fl.sag=Math.max(fl.sag||0,PI/limit-1);
    if(q.Ie<Alo-18||q.v>1.75*vrec)fl.lof=Math.max(fl.lof||0,1);
    if(pi===0&&Math.abs(q.e)>2.2+0.25*Math.sqrt(2*q.a))fl.root=1;
    if(q.Ie<Arec-22&&q.v<0.8*vrec)fl.ov=Math.max(fl.ov||0,(Arec-22-q.Ie)/30+0.3);
@@ -869,7 +870,7 @@ function evalSeam(si){const c=SM.cfg,sm=SM.seams[si],rec=simRec(),pos=TESTS[c.te
   let h=cov<2*hw?(2*hw-cov)*0.55+0.4:0.4-(cov-2*hw)*0.3;const zL=Math.min(1.414*cL,z*1.6),zR=Math.min(1.414*cR,z*1.6);
   // undercut from cap pass
   const q=last;let uc=0;uc+=Math.max(0,q.V-Vrec-1)*0.12;uc+=Math.max(0,q.Ie-Ahi-8)*0.006;if(q.v>1.35*vrec)uc+=(q.v/vrec-1.35)*0.6;if(q.half>1.5)uc+=Math.max(0,0.8-q.D)*1.4*Math.min(1.5,q.half/3);
-  if(pos==='VU'&&q.half<1.2&&z>6.5)uc+=0.15;if(pos==='OH'&&q.Ie>Ahi)uc+=0.12;
+  if(pos==='VU'&&q.half<1.2&&z>6.5)uc+=0.15;if(pos==='OH'&&q.Ie>Ahi)uc+=0.12;if(pos==='OH'&&q.half<0.8&&z>5)uc+=0.1;
   const wd=q.wa-45;let ucL=uc+(wd>12?(wd-12)*0.03:0),ucR=uc+(wd<-12?(-wd-12)*0.03:0);ucL*=0.85+rnd(i*1.7+si)*0.3;ucR*=0.85+rnd(i*2.9+si)*0.3;ucL=Math.min(2,ucL);ucR=Math.min(2,ucR);
   if(fl.sag&&pos==='VU')h+=fl.sag*1.5;if(fl.sag&&pos==='OH')h+=fl.sag*1.2;
   if(cL<0.3||cR<0.3)fl.root=1;
@@ -899,6 +900,7 @@ function setupCanvas(){const dpr=Math.min(2,devicePixelRatio||1);const keep=G.of
  b.strokeStyle='#1b2128';b.lineWidth=2;b.beginPath();b.moveTo(...toScr(-8,0));b.lineTo(...toScr(c.len+8,0));b.stroke();
  b.strokeStyle='#f5c518aa';b.setLineDash([5,4]);b.lineWidth=1.2;[0,c.len].forEach(u=>{const [p1,q1]=toScr(u,-X),[p2,q2]=toScr(u,X);b.beginPath();b.moveTo(p1,q1);b.lineTo(p2,q2);b.stroke()});b.setLineDash([]);
  b.fillStyle='#e8eef6aa';b.font='11px IBM Plex Sans Thai,sans-serif';for(let u=50;u<=c.len;u+=50){const p=toScr(u,tall?X-1:X-1);b.textAlign=tall?'right':'center';b.fillText(u+' mm',p[0]-(tall?4:0),p[1]-(tall?2:4))}
+ if(c.mode==='prac'){const A=c.test==='3F'?Math.max(2.5,c.leg*0.45):Math.min(2.2,c.leg*0.33),P=c.test==='3F'?4:3.5;b.strokeStyle='rgba(255,138,51,.35)';b.lineWidth=1.4;b.setLineDash([3,3]);b.beginPath();let first=true;for(let u=0;u<=c.len;u+=P/2){const x=((u/(P/2))%2?A:-A);const p=toScr(u,x);first?b.moveTo(...p):b.lineTo(...p);first=false}b.stroke();b.setLineDash([])}
  G.H=sv.H;G.W=sv.W;G.off=sv.off;
  const sl=$('#simScroll');if(sl){sl.hidden=!G.cam;sl.max=maxOff();sl.value=G.off;sl.oninput=()=>{G.off=+sl.value}}}
 function drawBg(){const c=SM.cfg,d=G.dpr;if(c.test==='3F'){const sy=(G.FH-G.H-G.off*G.s)*d;ctx2.drawImage(bgC,0,Math.max(0,sy),G.W*d,G.H*d,0,0,G.W,G.H)}else{const sx=G.off*G.s*d;ctx2.drawImage(bgC,sx,0,G.W*d,G.H*d,0,0,G.W,G.H)}
@@ -921,7 +923,7 @@ function drawBead(sm,ev,live){const c=SM.cfg,pos=TESTS[c.test].pos;const N=ev.le
   if(e.ucL>0.25){const p=toScr(k,e.lo-0.3);ctx2.fillStyle=`rgba(10,10,12,${Math.min(.9,e.ucL)})`;ctx2.fillRect(p[0]-1,p[1]-1,2.5,2.5)}
   if(e.ucR>0.25){const p=toScr(k,e.hi+0.3);ctx2.fillStyle=`rgba(10,10,12,${Math.min(.9,e.ucR)})`;ctx2.fillRect(p[0]-1,p[1]-1,2.5,2.5)}
   if(f.pore){const p=toScr(k,(e.lo+e.hi)/2+(rnd(k*3.3)-.5)*(e.hi-e.lo)*.6);ctx2.fillStyle='#14110e';ctx2.beginPath();ctx2.arc(p[0],p[1],1.2+rnd(k)*1.6,0,7);ctx2.fill()}
-  if(f.sag&&k%3===0){const dir=c.test==='3F'?1:0;const p=toScr(k-(dir?1.5:0),dir?(e.lo+e.hi)/2:e.hi+0.5);ctx2.fillStyle='#bdb5a6';ctx2.strokeStyle='#3b362e';ctx2.beginPath();ctx2.ellipse(p[0],p[1]+(dir?G.s*1.2:G.s*0.8),G.s*(1+f.sag),G.s*(0.8+f.sag*1.2),0,0,7);ctx2.fill();ctx2.stroke()}
+  if(f.sag&&k%(c.test==='3F'?3:5)===0){const sg=Math.min(1,f.sag);const dir=c.test==='3F'?1:0;const p=toScr(k-(dir?1.5:0),dir?(e.lo+e.hi)/2:e.hi+0.5);ctx2.fillStyle='#bdb5a6';ctx2.strokeStyle='#3b362e';ctx2.beginPath();ctx2.ellipse(p[0],p[1]+(dir?G.s*1.2:G.s*0.8),G.s*(0.8+sg),G.s*(0.7+sg),0,0,7);ctx2.fill();ctx2.stroke()}
   if(f.ov){const p=toScr(k,e.lo-0.8);ctx2.fillStyle='#cfc7b6aa';ctx2.fillRect(p[0]-1.5,p[1]-1.5,3,3)}
   if(f.spat&&rnd(k*5.1)<f.spat){for(let n=0;n<2;n++){const p=toScr(k+(rnd(k+n)-.5)*6,(rnd(k*2+n)>.5?1:-1)*(e.hi+2+rnd(k*9+n)*8));ctx2.fillStyle='#d8d0c0';ctx2.beginPath();ctx2.arc(p[0],p[1],1.1,0,7);ctx2.fill()}}}
  sm.strikes.forEach(([u,x])=>{const p=toScr(u,x);ctx2.fillStyle='#111';ctx2.beginPath();ctx2.arc(p[0],p[1],3,0,7);ctx2.fill();ctx2.strokeStyle='#ffd27a88';ctx2.stroke()});
@@ -947,10 +949,10 @@ function frame(ts){raf=requestAnimationFrame(frame);if(!CV||!CV.isConnected||$('
  sparks=sparks.filter(p=>(p.l-=dtR)>0);ctx2.fillStyle='#ffd27a';sparks.forEach(p=>{p.x+=p.vx*dtR;p.y+=p.vy*dtR;p.vy+=500*dtR;ctx2.fillRect(p.x,p.y,2,2)});
  hud(ev)}
 function hud(ev){const el=$('#simHud');if(!el)return;const c=SM.cfg,rec=simRec(),prac=c.mode==='prac';let sp='–',spc='',lg='–';
- if(arc&&arc.hist.length>3){const h=arc.hist;const a=h[0],b=h[h.length-1];const dt=(b[0]-a[0])/1000*c.k;if(dt>0.2){const dir=c.test==='3F'?1:1;const v=(b[1]-a[1])/dt*60/10*dir;sp=v.toFixed(0);if(rec&&prac){spc=v<rec.S*0.7?'lo':v>rec.S*1.35?'hi':'ok'}}
+ if(arc&&arc.hist.length>3){const h=arc.hist;const a=h[0],b=h[h.length-1];const dt=(b[0]-a[0])/1000*c.k;if(dt>0.2){const dir=c.test==='3F'?1:1;const v=(b[1]-a[1])/dt*60/10*dir;sp=v.toFixed(0);if(rec&&prac){const tv=simTarget().v/10;spc=v<tv*0.7?'lo':v>tv*1.35?'hi':'ok'}}
   const xs=h.map(q=>q[2]);G.weave=(Math.max(...xs)-Math.min(...xs)).toFixed(1)}
  if(arc&&arc.pos){const e=ev[Math.round(Math.max(0,Math.min(c.len,arc.pos.u-3)))];if(e&&e.z)lg=e.z.toFixed(1)}
- el.innerHTML=`<span>${SM.set.A} A · ${SM.set.V} V</span><span class="${spc}">${st_('speed')} <b>${sp}</b> cm/min${rec&&prac?` <i>(${st_('target')} ${Math.round(rec.S*0.8)}–${Math.round(rec.S*1.25)})</i>`:''}</span><span>${st_('weave')} <b>${G.weave||'–'}</b> mm</span><span>${st_('legNow')} <b>${lg}</b>${prac?` <i>(${st_('target')} ${c.leg})</i>`:''}</span>`}
+ el.innerHTML=`<span>${SM.set.A} A · ${SM.set.V} V</span><span class="${spc}">${st_('speed')} <b>${sp}</b> cm/min${rec&&prac?` <i>(${st_('target')} ${Math.round(simTarget().v*0.08)}–${Math.round(simTarget().v*0.125)})</i>`:''}</span><span>${st_('weave')} <b>${G.weave||'–'}</b> mm</span><span>${st_('legNow')} <b>${lg}</b>${prac?` <i>(${st_('target')} ${c.leg})</i>`:''}</span>`}
 function bindCanvas(){CV.style.touchAction='none';
  const pos=e=>{const r=CV.getBoundingClientRect();return fromScr(e.clientX-r.left,e.clientY-r.top)};
  CV.onpointerdown=e=>{e.preventDefault();CV.setPointerCapture(e.pointerId);const sm=SM.seams[SM.cur];const p=pos(e);
@@ -962,10 +964,11 @@ function bindCanvas(){CV.style.touchAction='none';
 function simAfterPass(){const wp=$('#wPass');if(wp)wp.disabled=false;const chip=$(`[data-sm="${SM.cur}"]`);if(chip&&!/✓/.test(chip.textContent))chip.textContent+=' ✓';const el=$('#simTip');if(!el||SM.cfg.mode!=='prac')return;const ev=evalSeam(SM.cur);const rec=simRec();const sm=SM.seams[SM.cur];const p=sm.passes[sm.passes.length-1];
  const tips=[];const cells=[];for(let i=0;i<=SM.cfg.len;i++){const q=cellPass(p,i,rec);if(q)cells.push(q)}if(!cells.length){el.innerHTML='';return}
  const v=cells.reduce((s,q)=>s+q.v,0)/cells.length,half=cells.reduce((s,q)=>s+q.half,0)/cells.length,D=cells.reduce((s,q)=>s+q.D,0)/cells.length;
- const vr=(rec?rec.S:20)*10;if(v>vr*1.35)tips.push(st_('tooFast')+` (${(v/10).toFixed(0)} cm/min)`);if(v<vr*0.7)tips.push(st_('tooSlow')+` (${(v/10).toFixed(0)} cm/min)`);
+ const vr=simTarget().v;if(v>vr*1.35)tips.push(st_('tooFast')+` (${(v/10).toFixed(0)} cm/min)`);if(v<vr*0.7)tips.push(st_('tooSlow')+` (${(v/10).toFixed(0)} cm/min)`);
  const f={};ev.forEach(e=>{if(e&&e.fl)Object.entries(e.fl).forEach(([k,x])=>{if(x)f[k]=(f[k]||0)+1});if(e&&(e.ucL>0.5||e.ucR>0.5))f.uc=(f.uc||0)+1;if(e&&e.h>3)f.cv=(f.cv||0)+1});
  const M={sag:SIMU.sgC,lof:SIMU.lfC,root:SIMU.lfC,ov:SIMU.ovC,pore:SIMU.poC,spat:SIMU.spC,uc:SIMU.ucC,cv:SIMU.cvC};Object.keys(f).forEach(k=>tips.push(L(M[k])+' ('+f[k]+' mm)'));
  if(SM.cfg.test==='3F'&&half<1.5&&SM.cfg.leg>=7)tips.push(L(['ยังไม่ส่ายหัว — ขา 8 มม. ท่าตั้งต้องส่าย','No weave yet — an 8 mm vertical leg needs weaving','မယမ်းရသေး — ဒေါင်လိုက် leg 8 mm ယမ်းရမည်']));
+ if(SM.cfg.test==='4F'&&half>2.6)tips.push(L(['ส่ายหัวกว้างเกินในท่าเหนือหัว → น้ำโลหะย้อย','Weave too wide overhead → metal sags','ခေါင်းပေါ်တွင် ယမ်းကျယ်လွန်း → သံရည်ကျ']));
  if(half>1.5&&D<0.72)tips.push(L(['ส่ายแล้วแต่ไม่หยุดที่ขอบ → กินขอบ','Weaving without pausing at the toes → undercut','ယမ်းသော်လည်း toe တွင် မရပ် → undercut']));
  el.innerHTML=`<b>${st_('hint')}:</b> ${tips.length?tips.map(esc).join(' · '):st_('good')+' ✓'}`}
 /* ---------- result ---------- */
@@ -1007,8 +1010,9 @@ function xsec(e,c){if(!e||!e.tot)return `<svg class="fig" viewBox="0 0 260 250">
  <text x="200" y="40" fill="#e8eef6" font-size="12" text-anchor="middle">z ${e.z.toFixed(1)}</text><text x="200" y="58" fill="#95a6bb" font-size="11" text-anchor="middle">h ${e.h.toFixed(1)}</text></svg>`}
 function stepper(){return `<div class="chips" style="margin-bottom:10px">${['s1','s2','s3','s4'].map((k,i)=>`<button class="${SM.step===i+1?'on':''}" ${i+1>SM.step?'disabled':''} data-st="${i+1}">${st_(k)}</button>`).join('')}</div>`}
 function testPic(test){if(test==='3F')return `<svg class="fig" viewBox="0 0 260 200"><path d="M60 30 L140 10 L140 170 L60 190Z" fill="#5d6a78" stroke="#93a9c2"/><path d="M100 20 L200 50 L200 200 L100 170Z" fill="#41536a" stroke="#93a9c2" opacity=".95"/><line x1="100" y1="22" x2="100" y2="170" stroke="#ff8a33" stroke-width="5"/><path d="M118 160 L118 60" stroke="#f5c518" stroke-width="2" marker-end="url(#ah)"/>${'<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f5c518"/></marker></defs>'}<text x="210" y="30" fill="#e8eef6" font-size="12">3F ↑</text><text x="20" y="196" fill="#95a6bb" font-size="11">SS400 t10</text></svg>`;
- const n=SM.cfg?SM.cfg.nT:3;let w='';for(let i=0;i<n;i++){const x=50+i*(170/Math.max(1,n-1||1));w+=`<path d="M${x} 60 L${x+30} 50 L${x+30} 130 L${x} 140Z" fill="#41536a" stroke="#93a9c2"/><line x1="${x}" y1="62" x2="${x+30}" y2="52" stroke="#ff8a33" stroke-width="4"/><text x="${x+10}" y="155" fill="#95a6bb" font-size="10">T${i+1}</text>`}
- return `<svg class="fig" viewBox="0 0 260 200"><path d="M20 40 L230 20 L250 50 L40 70Z" fill="#5d6a78" stroke="#93a9c2"/>${w}<text x="130" y="190" fill="#e8eef6" font-size="12" text-anchor="middle">4F ⬆ ${L(['มองจากด้านล่าง','view from below','အောက်မှကြည့်'])}</text></svg>`}
+ const n=SM.cfg&&SM.cfg.test==='4F'?SM.cfg.nT:1;let w='';const zz=(x1,y1,x2,y2)=>{let d=`M${x1} ${y1}`;const N=22;for(let k=1;k<=N;k++){const t=k/N;d+=` L${x1+(x2-x1)*t} ${y1+(y2-y1)*t+(k%2?-3:3)}`}return `<path d="${d}" stroke="#ff8a33" stroke-width="2.2" fill="none"/>`};
+ for(let i=0;i<n;i++){const dy=n>1?(i-(n-1)/2)*26:0;w+=`<path d="M40 ${112+dy} L220 ${96+dy} L220 ${176+dy} L40 ${192+dy}Z" fill="#41536a" stroke="#93a9c2" opacity=".96"/>${zz(40,112+dy,220,96+dy)}`}
+ return `<svg class="fig" viewBox="0 0 260 210"><path d="M20 70 L200 40 L250 80 L70 112Z" fill="#5d6a78" stroke="#93a9c2"/>${w}<text x="226" y="30" fill="#e8eef6" font-size="12">4F ⬆</text><text x="130" y="206" fill="#95a6bb" font-size="11" text-anchor="middle">${L(['แผ่นฐานเหนือศีรษะ · แผ่นตั้งห้อยลง','base plate overhead · web hanging down','အောက်ခံပြား ခေါင်းပေါ် · ထောင်ပြား အောက်တွဲ'])}</text></svg>`}
 function drawSim(){const el=$('#t-sim');if(raf){cancelAnimationFrame(raf);raf=0}
  if(!SM.cfg){el.innerHTML=`<div class="card"><h2>🔥 ${t('simT')}</h2><p class="mu sm">${st_('pick')}</p><div class="pgrid2">${['3F','4F'].map(k=>`<div class="card"><h2>${st_('t'+k)}</h2>${testPic(k)}<p class="sm">${st_('d'+k)}</p><div class="btns"><button class="btn p" data-test="${k}">${st_('begin')}</button></div></div>`).join('')}</div></div>`;
   $$('[data-test]').forEach(b=>b.onclick=()=>simStart(b.dataset.test));return}
@@ -1018,13 +1022,13 @@ function drawSim(){const el=$('#t-sim');if(raf){cancelAnimationFrame(raf);raf=0}
   <label>${st_('name')}<input id="sName" value="${esc(S.who.name)}"></label>
   <label>${st_('legT')}<select id="sLeg">${[5,6,7,8,9,10].map(v=>`<option ${v===c.leg?'selected':''}>${v}</option>`).join('')}</select></label>
   <label>${st_('len')}<select id="sLen">${[100,150,200,250,300].map(v=>`<option ${v===c.len?'selected':''}>${v}</option>`).join('')}</select></label>
-  ${c.test==='4F'?`<label>${st_('nT')}<select id="sNT">${[1,2,3,4].map(v=>`<option ${v===c.nT?'selected':''}>${v}</option>`).join('')}</select></label>`:''}
+  ${c.test==='4F'?`<label>${st_('nT')}<select id="sNT">${[1,2,3,4].map(v=>`<option ${v===c.nT?'selected':''}>${v}</option>`).join('')}</select></label><label>${st_('sides')}<select id="sBoth"><option value="0" ${!c.both?'selected':''}>${st_('side1')}</option><option value="1" ${c.both?'selected':''}>${st_('side2')}</option></select></label>`:''}
   <label>${st_('std')}<select id="sStd"><option value="iso" ${c.std==='iso'?'selected':''}>ISO 5817 C</option><option value="aws" ${c.std==='aws'?'selected':''}>AWS D1.1</option></select></label>
   <label>${st_('mode')}<select id="sMode"><option value="prac" ${c.mode==='prac'?'selected':''}>${st_('mPrac')}</option><option value="exam" ${c.mode==='exam'?'selected':''}>${st_('mExam')}</option></select></label>
   <label>${st_('speedF')}<select id="sK">${[1,2,3,4].map(v=>`<option value="${v}" ${v===c.k?'selected':''}>×${v}</option>`).join('')}</select></label></div>
-  <div class="note">${st_('mat')}: SS400 t10 + t10 · ${st_('legT')} ${c.leg} · ${st_('len')} ${c.len}${c.test==='4F'?' × '+(c.nT*2)+' '+st_('seam'):''}</div>
+  <div class="note">${st_('mat')}: SS400 t10 + t10 · ${st_('legT')} ${c.leg} · ${st_('len')} ${c.len}${c.test==='4F'&&seamsFor(c).length>1?' × '+seamsFor(c).length+' '+st_('seam'):''}</div>
   <div class="btns"><button class="btn" id="sBack">${t('prev')}</button><button class="btn p" id="sGo">${st_('next')}</button></div></div></div></div>`;
-  const up=()=>{c.leg=+$('#sLeg').value;c.len=+$('#sLen').value;if($('#sNT'))c.nT=+$('#sNT').value;c.std=$('#sStd').value;c.mode=$('#sMode').value;c.k=+$('#sK').value;S.who.name=$('#sName').value;save()};
+  const up=()=>{c.leg=+$('#sLeg').value;c.len=+$('#sLen').value;if($('#sNT'))c.nT=+$('#sNT').value;if($('#sBoth'))c.both=$('#sBoth').value==='1';c.std=$('#sStd').value;c.mode=$('#sMode').value;c.k=+$('#sK').value;S.who.name=$('#sName').value;save()};
   $$('#t-sim select,#t-sim input').forEach(i=>i.onchange=i.oninput=up);$('#sBack').onclick=()=>{SM={step:0};drawSim()};
   $('#sGo').onclick=()=>{up();if(!S.who.name.trim()){alert(st_('needName'));return}SM.seams=seamsFor(c).map(()=>newSeam());SM.cur=0;SM.step=1;drawSim()};return}
  if(SM.step===1){el.innerHTML=`<div class="card">${stepper()}<h2>${st_('prepQ')}</h2><div class="opts">${PREP.map(([r,txt],i)=>`<button data-p="${i}" class="${SM.prep.has(i)?'sel':''}"><span class="k">${SM.prep.has(i)?'✓':''}</span><span>${esc(L(txt))}</span></button>`).join('')}</div>
@@ -1038,7 +1042,7 @@ function drawSim(){const el=$('#t-sim');if(raf){cancelAnimationFrame(raf);raf=0}
    <label>${st_('gas')}<select id="mG"><option value="co2" ${s.gas==='co2'?'selected':''}>CO₂ 100%</option><option value="mag" ${s.gas==='mag'?'selected':''}>Ar80 + CO₂20</option></select></label>
    <label>${st_('crater')}<select id="mC"><option value="1" ${s.cr?'selected':''}>${st_('on')}</option><option value="0" ${!s.cr?'selected':''}>${st_('off')}</option></select></label></div>
    <div class="form" style="margin-top:10px">${rng('mA',st_('cur'),60,350,5,s.A,'A')}${rng('mV',st_('volt'),14,36,0.5,s.V,'V')}${rng('mF',st_('flow'),0,35,1,s.F,'L/min')}${rng('mT',st_('ctwd'),8,35,1,s.ctwd,'mm')}</div>
-   ${prac&&rec?`<div class="note"><b>${st_('recBox')}:</b> ${rec.A} A (${rec.Alo}–${rec.Ahi}) · ${rec.V} V · ${rec.gLo}–${rec.gHi} L/min · ${st_('ctwd')} ~${rec.tip} · ${st_('speed')} ~${rec.S} cm/min · ${st_('passes')} ${rec.passes}</div>`:''}
+   ${prac&&rec?`<div class="note"><b>${st_('recBox')}:</b> ${rec.A} A (${rec.Alo}–${rec.Ahi}) · ${rec.V} V · ${rec.gLo}–${rec.gHi} L/min · ${st_('ctwd')} ~${rec.tip} · ${st_('speed')} ~${Math.round(simTarget().v/10)} cm/min · ${st_('passes')} ${simTarget().np}</div>`:''}
    <div class="btns"><button class="btn p" id="mGo">${st_('next')}</button></div></div>`;
   const up=()=>{s.m=$('#mM').value;s.wire=+$('#mW').value;s.gas=$('#mG').value;s.cr=$('#mC').value==='1';s.A=+$('#mA').value;s.V=+$('#mV').value;s.F=+$('#mF').value;s.ctwd=+$('#mT').value;['mA','mV','mF','mT'].forEach(k=>$('#'+k+'V').textContent=$('#'+k).value)};
   $$('#t-sim select').forEach(i=>i.onchange=()=>{up();drawSim()});$$('#t-sim input[type=range]').forEach(i=>i.oninput=up);$('#mGo').onclick=()=>{up();SM.step=3;drawSim()};bindSteps();return}
